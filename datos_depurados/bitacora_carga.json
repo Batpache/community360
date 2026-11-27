@@ -1,0 +1,32 @@
+[
+  {
+    "id": "LOG-USUARIOS-be81cdc2",
+    "fecha_ejecucion": "2026-11-23T17:01:54Z",
+    "archivo": "comunidad_virtual_usuarios.csv",
+    "registros_recibidos": 1068,
+    "registros_aceptados": 1068,
+    "registros_transformados": 1068,
+    "registros_rechazados": 0,
+    "duplicados_eliminados": 0,
+    "detalle": {
+      "usuarios_con_consentimiento": 897,
+      "usuarios_sin_consentimiento": 171,
+      "coordenadas_normalizadas": 104
+    }
+  },
+  {
+    "id": "LOG-INTERACCIONES-be81cdc2",
+    "fecha_ejecucion": "2026-11-23T17:01:54Z",
+    "archivo": "comunidad_virtual_interacciones_1000.csv",
+    "registros_recibidos": 1000,
+    "registros_aceptados": 207,
+    "registros_transformados": 1000,
+    "registros_rechazados": 793,
+    "duplicados_eliminados": 0,
+    "detalle": {
+      "interacciones_validas": 207,
+      "interacciones_cuarentena": 793,
+      "nulos_normalizados": 375
+    }
+  }
+]

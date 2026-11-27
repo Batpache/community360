@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>COMMUNITY 360 — Dashboard Analítico</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  
+  <!-- Leaflet CSS y JS para el mapa mundial de ubicación -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              300: '#6ee7b7',
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body { background-color: #f8fafc; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #1e293b; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    
+    .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.04); }
+    .kpi-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 2px 4px rgba(16, 185, 129, 0.04); transition: transform 0.2s, box-shadow 0.2s; }
+    .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.08); }
+    
+    .section-title { color: #047857; font-weight: 700; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; }
+    
+    .badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 0.73rem; font-weight: 600; }
+    .badge-emerald { background: #d1fae5; color: #065f46; }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+    .badge-purple { background: #f3e8ff; color: #6b21a8; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
+    .badge-rose { background: #ffe4e6; color: #9f1239; }
+    .badge-teal { background: #ccfbf1; color: #115e59; }
+    .badge-slate { background: #f1f5f9; color: #475569; }
+    
+    .bar-h { height: 8px; border-radius: 999px; background: #f1f5f9; overflow: hidden; }
+    .bar-h-fill { height: 100%; border-radius: 999px; transition: width 0.7s cubic-bezier(0.4, 0, 0.2, 1); }
+    
+    .table-row:hover { background: #f8fafc; }
+    
+    .input-clean { background: #ffffff; border: 1px solid #cbd5e1; color: #1e293b; border-radius: 10px; padding: 7px 12px; font-size: 0.85rem; outline: none; transition: all 0.2s; }
+    .input-clean:focus { border-color: #059669; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15); }
+    
+    .btn-emerald { background: linear-gradient(135deg, #059669, #047857); color: #ffffff; border-radius: 10px; padding: 8px 18px; font-size: 0.85rem; font-weight: 600; border: none; cursor: pointer; transition: all 0.2s; box-shadow: 0 2px 4px rgba(5, 150, 105, 0.25); }
+    .btn-emerald:hover { opacity: 0.92; box-shadow: 0 4px 8px rgba(5, 150, 105, 0.35); }
+    
+    .fade-in { animation: fadeIn 0.4s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    
+    .ws-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; animation: pulseWS 1.5s infinite; }
+    .ws-dot.disconnected { background: #ef4444; animation: none; }
+    @keyframes pulseWS { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.1); } }
+    
+    canvas { width: 100% !important; }
+    
+    #loginScreen { position: fixed; inset: 0; z-index: 100; background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 50%, #f8fafc 100%); display: flex; align-items: center; justify-content: center; }
+    
+    .sentiment-bar { height: 7px; border-radius: 4px; background: linear-gradient(90deg, #f87171, #fbbf24, #10b981); position: relative; }
+    .sentiment-cursor { position: absolute; top: -4.5px; width: 16px; height: 16px; border-radius: 50%; background: #ffffff; border: 3px solid #059669; box-shadow: 0 1px 3px rgba(0,0,0,0.2); transform: translateX(-50%); transition: left 0.6s ease; }
+    
+    .stacked-bar { display: flex; height: 20px; border-radius: 8px; overflow: hidden; gap: 2px; }
+    .stacked-seg { display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 700; color: white; transition: flex 0.6s ease; min-width: 0; overflow: hidden; white-space: nowrap; }
+    
+    /* Calendario / Heatmap */
+    .heat-cell { border-radius: 8px; transition: transform 0.15s, box-shadow 0.15s; cursor: default; }
+    .heat-cell:hover { transform: scale(1.05); z-index: 10; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+
+    /* Estilos del Mapa Leaflet */
+    #mapaGlobal { height: 380px; width: 100%; border-radius: 12px; z-index: 1; }
+    .leaflet-popup-content-wrapper { border-radius: 10px; font-family: 'Plus Jakarta Sans', sans-serif; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+  </style>
+</head>
+<body class="min-h-screen">
+
+<!-- ═══════════════════════════════════ PANTALLA LOGIN ═══════════════════════════════════ -->
+<div id="loginScreen">
+  <div class="card p-8 w-full max-w-sm fade-in mx-4">
+    <div class="flex flex-col items-center mb-6">
+      <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-brand-600 to-brand-400 flex items-center justify-center mb-3 shadow-lg shadow-brand-500/30">
+        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/>
+        </svg>
+      </div>
+      <h1 class="text-2xl font-extrabold text-slate-800">COMMUNITY 360</h1>
+      <p class="text-xs text-brand-700 font-medium mt-1">Azure Cosmos DB · Dashboard Docente</p>
+    </div>
+    <div class="space-y-4">
+      <div>
+        <label class="text-xs font-semibold text-slate-600 mb-1 block">Usuario</label>
+        <input id="loginUser" class="input-clean w-full" placeholder="lizandro.reyes" value="lizandro.reyes" />
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-slate-600 mb-1 block">Contraseña</label>
+        <input id="loginPass" class="input-clean w-full" type="password" placeholder="••••••••••" />
+      </div>
+      <button onclick="doLogin()" class="btn-emerald w-full py-2.5">Acceder al Dashboard</button>
+      <p id="loginError" class="text-rose-600 text-xs text-center font-medium" style="display:none"></p>
+    </div>
+    <div class="mt-6 pt-4 border-t border-slate-100 text-center">
+      <span class="text-[11px] text-slate-400">Universidad Tecnológica Metropolitana</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ APLICACIÓN PRINCIPAL ═══════════════════════════════════ -->
+<div id="app" style="display:none">
+
+<!-- HEADER SUPERIOR -->
+<header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200">
+  <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-brand-400 flex items-center justify-center shadow-md shadow-brand-500/20">
+        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/>
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="font-extrabold text-slate-800 text-base tracking-tight">COMMUNITY 360</span>
+          <span class="text-[10px] font-bold bg-brand-50 text-brand-700 px-2 py-0.5 rounded-full border border-brand-200">COSMOS DB NoSQL</span>
+        </div>
+        <p class="text-[11px] text-slate-500 hidden sm:block">Analítica de Comunidad · FastAPI & WebSockets en Vivo</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <div id="wsStatus" class="flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-50 border border-slate-200">
+        <div class="ws-dot disconnected" id="wsDot"></div>
+        <span id="wsLabel" class="text-slate-600">Conectando...</span>
+      </div>
+      <div class="hidden md:flex flex-col text-right">
+        <span class="text-xs font-bold text-slate-700" id="headerUser">lizandro.reyes</span>
+        <span class="text-[10px] text-slate-400">Docente Evaluador</span>
+      </div>
+      <button onclick="doLogout()" title="Cerrar sesión" class="text-xs text-slate-500 hover:text-rose-600 p-2 rounded-lg hover:bg-rose-50 transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- CONTENEDOR PRINCIPAL -->
+<main class="max-w-7xl mx-auto px-6 py-8 space-y-8">
+
+  <!-- ══ ① KPIs GENERALES & ESTADO ══ -->
+  <section class="space-y-4">
+    <div class="flex items-center justify-between">
+      <p class="section-title">① Métricas Principales del Padrón</p>
+      <span class="text-xs text-slate-400 font-medium">Actualizado en tiempo real</span>
+    </div>
+    
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+      <div class="kpi-card p-4">
+        <p class="text-xs font-medium text-slate-500 mb-1">Padrón Total</p>
+        <p id="kTotalUsuarios" class="text-2xl lg:text-3xl font-extrabold text-slate-800">—</p>
+        <p class="text-[11px] text-slate-400 mt-1">Miembros auditados</p>
+      </div>
+      <div class="kpi-card p-4 border-l-4 border-l-emerald-500">
+        <p class="text-xs font-medium text-slate-500 mb-1">Activos</p>
+        <p id="kActivos" class="text-2xl lg:text-3xl font-extrabold text-emerald-600">—</p>
+        <p id="kActivosPct" class="text-[11px] text-emerald-700 font-medium mt-1">—</p>
+      </div>
+      <div class="kpi-card p-4 border-l-4 border-l-amber-400">
+        <p class="text-xs font-medium text-slate-500 mb-1">En Riesgo</p>
+        <p id="kRiesgo" class="text-2xl lg:text-3xl font-extrabold text-amber-500">—</p>
+        <p class="text-[11px] text-amber-700 font-medium mt-1">Baja actividad</p>
+      </div>
+      <div class="kpi-card p-4 border-l-4 border-l-rose-400">
+        <p class="text-xs font-medium text-slate-500 mb-1">Inactivos</p>
+        <p id="kInactivos" class="text-2xl lg:text-3xl font-extrabold text-rose-500">—</p>
+        <p class="text-[11px] text-rose-700 font-medium mt-1">Sin interacción</p>
+      </div>
+      <div class="kpi-card p-4 border-l-4 border-l-blue-500">
+        <p class="text-xs font-medium text-slate-500 mb-1">Interacciones</p>
+        <p id="kInteracciones" class="text-2xl lg:text-3xl font-extrabold text-blue-600">—</p>
+        <p class="text-[11px] text-blue-700 font-medium mt-1">Registros válidos</p>
+      </div>
+      <div class="kpi-card p-4">
+        <p class="text-xs font-medium text-slate-500 mb-1">Sentimiento</p>
+        <p id="kSentimiento" class="text-2xl lg:text-3xl font-extrabold text-brand-700">—</p>
+        <div class="mt-2 sentiment-bar">
+          <div id="kSentCursor" class="sentiment-cursor" style="left:50%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Barra de proporción de estatus -->
+    <div class="card p-4">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-bold text-slate-700 uppercase tracking-wide">Distribución Proporcional de Estatus</span>
+        <div class="flex gap-4 text-xs">
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500"></span><strong id="legendActivo">Activos</strong></span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-400"></span><strong id="legendRiesgo">En Riesgo</strong></span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-rose-400"></span><strong id="legendInactivo">Inactivos</strong></span>
+        </div>
+      </div>
+      <div id="statusStackedBar" class="stacked-bar"></div>
+    </div>
+  </section>
+
+  <!-- ══ ② DEMOGRAFÍA DE USUARIOS ══ -->
+  <section class="space-y-4">
+    <p class="section-title">② Demografía y Privacidad de la Comunidad</p>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <!-- Rangos de Edad -->
+      <div class="card p-5 flex flex-col justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-slate-800 mb-1">Rangos de Edad por Estatus</h3>
+          <p class="text-xs text-slate-500 mb-4">Concentración generacional de los miembros</p>
+        </div>
+        <div class="relative h-60">
+          <canvas id="chartEdad"></canvas>
+        </div>
+      </div>
+      
+      <!-- Artistas vs No Artistas -->
+      <div class="card p-5 flex flex-col justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-slate-800 mb-1">Creadores de Contenido</h3>
+          <p class="text-xs text-slate-500 mb-3">Proporción de artistas verificados</p>
+        </div>
+        <div class="relative h-52">
+          <canvas id="chartArtistas"></canvas>
+        </div>
+        <div id="artistasStats" class="mt-3 text-center text-xs font-semibold text-slate-600 py-1.5 bg-slate-50 rounded-lg"></div>
+      </div>
+      
+      <!-- Consentimiento de Datos -->
+      <div class="card p-5 flex flex-col justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-slate-800 mb-1">Consentimiento de Ubicación</h3>
+          <p class="text-xs text-slate-500 mb-3">Auditoría de privacidad (Etapa 6 ETL)</p>
+        </div>
+        <div class="relative h-52">
+          <canvas id="chartConsentimiento"></canvas>
+        </div>
+        <div id="consentimientoNote" class="mt-3 text-center text-xs text-emerald-800 font-medium py-1.5 bg-emerald-50 rounded-lg border border-emerald-100"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ ③ CULTURA, INTERESES Y FURSONA ══ -->
+  <section class="space-y-4">
+    <p class="section-title">③ Intereses Temáticos e Identidad</p>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <!-- Intereses Principales -->
+      <div class="card p-5">
+        <h3 class="text-sm font-bold text-slate-800 mb-1">Top 10 Intereses Principales</h3>
+        <p class="text-xs text-slate-500 mb-4">Temas de afinidad declarados al ingresar</p>
+        <div id="interesesBars" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Especies de Fursona -->
+      <div class="card p-5 flex flex-col justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-slate-800 mb-1">Especies de Fursona / Avatar</h3>
+          <p class="text-xs text-slate-500 mb-3">Identidad representativa en la comunidad</p>
+        </div>
+        <div class="relative h-72">
+          <canvas id="chartFursona"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ ④ CALENDARIO / MATRIZ DE FRECUENCIA POR DÍAS ══ -->
+  <section class="space-y-4">
+    <div class="flex items-center justify-between">
+      <p class="section-title">④ Mapa de Calor: Actividad por Día de la Semana y Tipo de Interacción</p>
+      <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">Matriz Analítica</span>
+    </div>
+
+    <div class="card p-5">
+      <p class="text-xs text-slate-500 mb-4">
+        Frecuencia de interacciones procesadas cruzando el día de la semana contra el tipo de interacción. Los tonos verdes más intensos indican mayor volumen de actividad.
+      </p>
+      
+      <!-- Tabla Heatmap -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 text-slate-700 font-bold">
+              <th class="text-left py-2.5 px-3 bg-slate-50 rounded-l-lg">Tipo de Interacción</th>
+              <th class="text-center py-2.5 px-2 bg-slate-50">Lunes</th>
+              <th class="text-center py-2.5 px-2 bg-slate-50">Martes</th>
+              <th class="text-center py-2.5 px-2 bg-slate-50">Miércoles</th>
+              <th class="text-center py-2.5 px-2 bg-slate-50">Jueves</th>
+              <th class="text-center py-2.5 px-2 bg-slate-50">Viernes</th>
+              <th class="text-center py-2.5 px-2 bg-slate-50">Sábado</th>
+              <th class="text-center py-2.5 px-2 bg-slate-50">Domingo</th>
+              <th class="text-center py-2.5 px-3 bg-emerald-50 text-emerald-800 font-extrabold rounded-r-lg">Total</th>
+            </tr>
+          </thead>
+          <tbody id="heatmapBody">
+            <!-- Rellenado por JS -->
+          </tbody>
+          <tfoot>
+            <tr id="heatmapFooter" class="border-t-2 border-slate-200 font-extrabold text-slate-800 bg-slate-50">
+              <!-- Rellenado por JS -->
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <!-- Leyenda de intensidad -->
+      <div class="flex items-center justify-end gap-2 mt-4 text-xs text-slate-500">
+        <span>Menor actividad</span>
+        <div class="flex gap-1">
+          <div class="w-5 h-5 rounded bg-emerald-50 border border-emerald-100" title="0-3"></div>
+          <div class="w-5 h-5 rounded bg-emerald-200" title="4-8"></div>
+          <div class="w-5 h-5 rounded bg-emerald-400" title="9-14"></div>
+          <div class="w-5 h-5 rounded bg-emerald-600 text-white font-bold flex items-center justify-center text-[9px]" title="15+">15+</div>
+        </div>
+        <span>Mayor actividad</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ ⑤ PLATAFORMAS, MAPA GEOGRÁFICO Y ESTADOS ══ -->
+  <section class="space-y-4">
+    <p class="section-title">⑤ Canales de Participación y Presencia Geográfica</p>
+    
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <!-- Plataformas por Estado -->
+      <div class="card p-5 lg:col-span-2 flex flex-col justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-slate-800 mb-1">Distribución por Red Social Principal</h3>
+          <p class="text-xs text-slate-500 mb-3">Usuarios clasificados por canal y estatus</p>
+        </div>
+        <div class="relative h-64">
+          <canvas id="chartPlataformas"></canvas>
+        </div>
+      </div>
+
+      <!-- Países con consentimiento -->
+      <div class="card p-5">
+        <div class="flex items-center justify-between mb-1">
+          <h3 class="text-sm font-bold text-slate-800">Países Auditados</h3>
+          <span class="badge badge-emerald">Consentimiento = True</span>
+        </div>
+        <p class="text-xs text-slate-500 mb-4">Ubicación protegida por RGPD/LFPDPPP</p>
+        <div id="paisesBars" class="space-y-2.5"></div>
+      </div>
+    </div>
+
+    <!-- MAPA GEOGRÁFICO MUNDIAL / REGIONAL INTERACTIVO -->
+    <div class="card p-5 space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+            <span>🗺️ Distribución Geográfica Global de la Comunidad</span>
+            <span class="badge badge-blue">897 miembros ubicados</span>
+          </h3>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Muestra las ubicaciones y concentración de usuarios que otorgaron consentimiento de datos (México, Latinoamérica, España, etc.).
+          </p>
+        </div>
+        <div class="flex items-center gap-2 text-xs text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
+          <span class="w-3 h-3 rounded-full bg-emerald-600 inline-block"></span>
+          <span>Marcadores circulares escalados por volumen</span>
+        </div>
+      </div>
+      
+      <!-- Contenedor del Mapa Leaflet -->
+      <div id="mapaGlobal"></div>
+    </div>
+
+    <!-- Estados / Ciudades de México -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div class="card p-5 flex flex-col justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-slate-800 mb-1">Top 10 Estados de la República</h3>
+          <p class="text-xs text-slate-500 mb-3">Concentración geográfica con permiso expreso</p>
+        </div>
+        <div class="relative h-56">
+          <canvas id="chartGeografia"></canvas>
+        </div>
+      </div>
+      <div class="card p-5">
+        <h3 class="text-sm font-bold text-slate-800 mb-1">Desglose Detallado por Estado</h3>
+        <p class="text-xs text-slate-500 mb-3">Padrón de miembros autorizados</p>
+        <div id="estadosBars" class="space-y-2 overflow-y-auto pr-1" style="max-height: 220px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ ⑥ ANALÍTICA DE INTERACCIONES Y COMPORTAMIENTO (COLORES CONTRASTANTES) ══ -->
+  <section class="space-y-4">
+    <p class="section-title">⑥ Desglose Técnico de Interacciones</p>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- Tipos de Interacción (COLORES BIEN DIFERENCIADOS) -->
+      <div class="card p-4 flex flex-col justify-between">
+        <div>
+          <h3 class="text-xs font-bold text-slate-700 mb-1">Tipos de Interacción</h3>
+          <p class="text-[11px] text-slate-400 mb-2">Mensaje, comentario, reacción...</p>
+        </div>
+        <div class="relative h-44">
+          <canvas id="chartTipos"></canvas>
+        </div>
+      </div>
+      
+      <!-- Dispositivos Utilizados -->
+      <div class="card p-4 flex flex-col justify-between">
+        <div>
+          <h3 class="text-xs font-bold text-slate-700 mb-1">Dispositivos Utilizados</h3>
+          <p class="text-[11px] text-slate-400 mb-2">Android, iOS, Escritorio, Web</p>
+        </div>
+        <div class="relative h-44">
+          <canvas id="chartDispositivos"></canvas>
+        </div>
+      </div>
+      
+      <!-- Canal de Procedencia -->
+      <div class="card p-4 flex flex-col justify-between">
+        <div>
+          <h3 class="text-xs font-bold text-slate-700 mb-1">Canal de Procedencia</h3>
+          <p class="text-[11px] text-slate-400 mb-2">Discord, Telegram, Facebook...</p>
+        </div>
+        <div class="relative h-44">
+          <canvas id="chartCanales"></canvas>
+        </div>
+      </div>
+      
+      <!-- Temas Recurrentes -->
+      <div class="card p-4">
+        <h3 class="text-xs font-bold text-slate-700 mb-2">Temas Recurrentes</h3>
+        <div id="temasBars" class="space-y-2 overflow-y-auto pr-1" style="max-height: 175px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ ⑦ ACTIVIDAD PROMEDIO (SIN ESPACIO MUERTO) ══ -->
+  <section class="space-y-4">
+    <p class="section-title">⑦ Hábitos de Actividad (Últimos 30 días)</p>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <!-- Mensajes y Reacciones (Activo vs En Riesgo) -->
+      <div class="card p-5">
+        <div class="flex items-center justify-between mb-1">
+          <h3 class="text-sm font-bold text-slate-800">Mensajes y Reacciones Promedio</h3>
+          <span class="text-[11px] text-slate-500 font-medium">Inactivos = 0 (filtrados)</span>
+        </div>
+        <p class="text-xs text-slate-500 mb-4">Comparativa de volumen entre usuarios activos y en riesgo</p>
+        <div class="relative h-56">
+          <canvas id="chartActividadMsj"></canvas>
+        </div>
+      </div>
+
+      <!-- Eventos y Comisiones -->
+      <div class="card p-5">
+        <div class="flex items-center justify-between mb-1">
+          <h3 class="text-sm font-bold text-slate-800">Eventos y Comisiones Compradas</h3>
+          <span class="text-[11px] text-slate-500 font-medium">Inactivos = 0 (filtrados)</span>
+        </div>
+        <p class="text-xs text-slate-500 mb-4">Compromiso cultural e inversión en el arte local</p>
+        <div class="relative h-56">
+          <canvas id="chartActividadEv"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ ⑧ TABLA DE INTERACCIONES CON FILTRO AVANZADO ══ -->
+  <section class="space-y-4">
+    <div class="flex items-center justify-between">
+      <p class="section-title">⑧ Explorador y Filtro de Interacciones</p>
+      <div class="flex items-center gap-2 text-xs text-slate-600 font-medium">
+        <div class="ws-dot" id="wsDotTable"></div>
+        Recepción de eventos en tiempo real
+      </div>
+    </div>
+
+    <div class="card p-5">
+      <!-- Barra de Filtros -->
+      <div class="flex flex-wrap gap-3 mb-4 items-end bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+        <div>
+          <label class="text-xs font-bold text-slate-600 block mb-1">Filtrar por ID Usuario</label>
+          <input id="filtroUsuario" class="input-clean" placeholder="Ej: U000852" style="width: 150px;"/>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-600 block mb-1">Plataforma / Canal</label>
+          <select id="filtroCanal" class="input-clean" style="width: 140px;">
+            <option value="">Todos los canales</option>
+            <option value="Discord">Discord</option>
+            <option value="Telegram">Telegram</option>
+            <option value="Facebook">Facebook</option>
+            <option value="Instagram">Instagram</option>
+            <option value="TikTok">TikTok</option>
+            <option value="Twitter/X">Twitter/X</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-600 block mb-1">Límite</label>
+          <select id="filtroLimit" class="input-clean" style="width: 90px;">
+            <option value="25">25</option>
+            <option value="50" selected>50</option>
+            <option value="100">100</option>
+          </select>
+        </div>
+        <button onclick="buscarInteracciones()" class="btn-emerald">Buscar</button>
+        <button onclick="limpiarFiltro()" class="text-xs text-slate-600 hover:text-slate-900 font-semibold px-3 py-2">Limpiar filtro</button>
+        <div class="ml-auto text-xs text-slate-500 self-center font-medium" id="tablaConteo"></div>
+      </div>
+
+      <!-- Tabla de Datos -->
+      <div class="overflow-x-auto border border-slate-200 rounded-xl" style="max-height: 420px; overflow-y: auto;">
+        <table class="w-full text-xs">
+          <thead class="sticky top-0 bg-slate-100 border-b border-slate-200 text-slate-700 font-bold z-10">
+            <tr>
+              <th class="px-3 py-3 text-left">ID Interacción</th>
+              <th class="px-3 py-3 text-left">Usuario</th>
+              <th class="px-3 py-3 text-left">Timestamp (UTC)</th>
+              <th class="px-3 py-3 text-left">Canal</th>
+              <th class="px-3 py-3 text-left">Tipo</th>
+              <th class="px-3 py-3 text-left">Tema</th>
+              <th class="px-3 py-3 text-left min-w-[200px]">Mensaje / Texto</th>
+              <th class="px-3 py-3 text-center">Sentimiento</th>
+              <th class="px-3 py-3 text-left">Dispositivo</th>
+              <th class="px-3 py-3 text-left">Etiquetas</th>
+              <th class="px-3 py-3 text-center">Reacc.</th>
+            </tr>
+          </thead>
+          <tbody id="tablaInteracciones" class="divide-y divide-slate-100 bg-white">
+            <!-- Rellenado por JS -->
+          </tbody>
+        </table>
+        <p id="tablaVacia" class="text-center text-slate-400 py-8 text-xs font-medium hidden">No se encontraron interacciones para los criterios seleccionados.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ ⑨ FEED EN VIVO WEBSOCKET ══ -->
+  <section class="space-y-4">
+    <p class="section-title">⑨ Feed de Sincronización en Tiempo Real</p>
+    <div class="card p-5">
+      <div id="wsFeed" class="space-y-2 overflow-y-auto pr-1" style="max-height: 180px;">
+        <div class="flex items-center gap-3 p-3 rounded-xl bg-emerald-50 border border-emerald-100">
+          <span class="text-emerald-600 font-bold text-sm">⚡</span>
+          <p class="text-xs text-emerald-800 font-medium">Socket activo escuchando nuevas interacciones desde FastAPI y Cosmos DB.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="border-t border-slate-200 bg-white py-6 mt-12 text-center text-xs text-slate-500">
+  <p><strong>COMMUNITY 360</strong> — Sistema Integral de Analítica en la Nube</p>
+  <p class="text-[11px] text-slate-400 mt-1">Bases de Datos en la Nube · William Marco Manuel Bacab López · Profesor Lizandro Israel Reyes Castillo</p>
+</footer>
+
+</div><!-- fin #app -->
+
+<!-- ═══════════════════════════════════ SCRIPTS JS ═══════════════════════════════════ -->
+<script>
+// ─────────────────────── AUTENTICACIÓN ───────────────────────
+let token = localStorage.getItem('c360_token') || '';
+let wsConn = null;
+let leafletMap = null;
+
+async function doLogin() {
+  const user = document.getElementById('loginUser').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  const err = document.getElementById('loginError');
+  const btn = document.querySelector('#loginScreen button');
+  err.style.display = 'none';
+  btn.disabled = true;
+  btn.textContent = 'Verificando con Cosmos DB...';
+  
+  try {
+    const r = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ usuario: user, contrasena: pass })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || `Error de acceso: ${r.status}`);
+    token = d.token;
+    localStorage.setItem('c360_token', token);
+    localStorage.setItem('c360_user', d.usuario);
+    showDashboard(d.usuario);
+  } catch (e) {
+    err.textContent = '❌ ' + e.message;
+    err.style.display = 'block';
+    btn.disabled = false;
+    btn.textContent = 'Acceder al Dashboard';
+  }
+}
+
+function doLogout() {
+  localStorage.removeItem('c360_token');
+  localStorage.removeItem('c360_user');
+  if (wsConn) wsConn.close();
+  location.reload();
+}
+
+document.getElementById('loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+function showDashboard(usuario) {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('headerUser').textContent = usuario || 'lizandro.reyes';
+  initWS();
+  loadAll();
+}
+
+// Auto-login si existe token vigente
+if (token) {
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1]));
+    if (Date.now() < payload.exp * 1000) {
+      showDashboard(localStorage.getItem('c360_user') || 'lizandro.reyes');
+    } else {
+      localStorage.removeItem('c360_token');
+      token = '';
+    }
+  } catch {
+    localStorage.removeItem('c360_token');
+    token = '';
+  }
+}
+
+// ─────────────────────── WEBSOCKET EN VIVO ───────────────────────
+function initWS() {
+  const dot = document.getElementById('wsDot');
+  const dot2 = document.getElementById('wsDotTable');
+  const label = document.getElementById('wsLabel');
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  wsConn = new WebSocket(`${proto}://${location.host}/ws`);
+
+  wsConn.onopen = () => {
+    dot.classList.remove('disconnected');
+    if (dot2) dot2.classList.remove('disconnected');
+    label.textContent = 'En vivo';
+    label.className = 'text-emerald-700 font-bold';
+  };
+  wsConn.onclose = () => {
+    dot.classList.add('disconnected');
+    if (dot2) dot2.classList.add('disconnected');
+    label.textContent = 'Reconectando...';
+    label.className = 'text-slate-500';
+    setTimeout(initWS, 3000);
+  };
+  wsConn.onerror = () => wsConn.close();
+  wsConn.onmessage = (ev) => {
+    try {
+      const msg = JSON.parse(ev.data);
+      if (msg.evento === 'nueva_interaccion') {
+        addFeedEntry(msg.datos, true);
+        loadKPIs();
+        buscarInteracciones();
+        loadMatrizDias();
+      }
+    } catch {}
+  };
+  setInterval(() => { if (wsConn && wsConn.readyState === 1) wsConn.send('ping'); }, 25000);
+}
+
+function addFeedEntry(item, isNew) {
+  const feed = document.getElementById('wsFeed');
+  const el = document.createElement('div');
+  el.className = 'flex items-start gap-3 p-3 rounded-xl fade-in ' + 
+    (isNew ? 'bg-emerald-50 border border-emerald-200' : 'bg-slate-50 border border-slate-100');
+  const ts = new Date().toLocaleTimeString('es-MX');
+  el.innerHTML = `
+    <div class="text-emerald-600 mt-0.5 shrink-0 font-bold">⚡</div>
+    <div class="min-w-0 flex-1">
+      <div class="flex items-center gap-2">
+        <span class="text-slate-800 text-xs font-bold">${item.id_usuario || ''}</span>
+        <span class="badge badge-emerald text-[10px]">${item.canal || ''}</span>
+        <span class="text-slate-400 text-[11px]">${item.tipo || ''}</span>
+      </div>
+      <p class="text-slate-600 text-xs mt-1 truncate">${item.texto || item.mensaje || 'Nueva interacción registrada'}</p>
+    </div>
+    <span class="text-slate-400 text-[10px] font-mono shrink-0">${ts}</span>
+  `;
+  feed.prepend(el);
+  if (feed.children.length > 25) feed.removeChild(feed.lastChild);
+}
+
+// ─────────────────────── PALETA DE COLORES CONTRASTANTES ───────────────────────
+// Paleta multitonos distintivos para categorías (evita confusión entre rebanadas)
+const DISTINCT_COLORS = [
+  '#059669', // Esmeralda intenso (Mensaje)
+  '#0284c7', // Azul brillante (Comentario)
+  '#f59e0b', // Ámbar cálido (Reacción)
+  '#8b5cf6', // Púrpura vivo (Respuesta encuesta)
+  '#ec4899', // Rosa/Fucsia (RSVP Evento)
+  '#10b981', // Verde menta
+  '#14b8a6', // Turquesa
+  '#6366f1', // Índigo
+  '#f97316', // Naranja
+  '#84cc16', // Lima
+];
+
+const chartLightDefaults = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: {
+    legend: {
+      labels: {
+        color: '#475569',
+        font: { family: '"Plus Jakarta Sans", sans-serif', size: 11, weight: '600' },
+        boxWidth: 12,
+        padding: 10
+      }
+    }
+  }
+};
+
+function lightScales() {
+  return {
+    x: {
+      grid: { color: 'rgba(226, 232, 240, 0.6)' },
+      ticks: { color: '#64748b', font: { family: '"Plus Jakarta Sans", sans-serif', size: 10, weight: '500' } }
+    },
+    y: {
+      grid: { color: 'rgba(226, 232, 240, 0.6)' },
+      ticks: { color: '#64748b', font: { family: '"Plus Jakarta Sans", sans-serif', size: 10, weight: '500' } }
+    }
+  };
+}
+
+// ─────────────────────── HELPERS ───────────────────────
+async function apiFetch(path) {
+  const r = await fetch(path, { headers: { 'Authorization': `Bearer ${token}` } });
+  if (!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+
+function makeBarH(label, value, max, color) {
+  const pct = max > 0 ? Math.round(value / max * 100) : 0;
+  return `<div>
+    <div class="flex justify-between mb-1 items-center">
+      <span class="text-xs font-semibold text-slate-700 truncate max-w-[200px]">${label}</span>
+      <span class="text-xs font-bold text-slate-500 ml-2 shrink-0">${value} <span class="text-[10px] text-slate-400 font-normal">(${pct}%)</span></span>
+    </div>
+    <div class="bar-h"><div class="bar-h-fill" style="width:${pct}%;background:${color}"></div></div>
+  </div>`;
+}
+
+function sentBadge(val) {
+  if (val === null || val === undefined) return '<span class="badge badge-slate">N/A</span>';
+  const v = parseFloat(val);
+  if (v >= 0.25) return `<span class="badge badge-emerald font-mono">+${v.toFixed(2)}</span>`;
+  if (v <= -0.25) return `<span class="badge badge-rose font-mono">${v.toFixed(2)}</span>`;
+  return `<span class="badge badge-amber font-mono">${v.toFixed(2)}</span>`;
+}
+
+function tipoBadge(tipo) {
+  const map = {
+    mensaje: 'badge-emerald',
+    comentario: 'badge-blue',
+    reaccion: 'badge-amber',
+    respuesta_encuesta: 'badge-purple',
+    rsvp_evento: 'badge-rose'
+  };
+  const cls = map[tipo] || 'badge-slate';
+  return `<span class="badge ${cls}">${tipo || '—'}</span>`;
+}
+
+// ─────────────────────── CARGAR TODO EL DASHBOARD ───────────────────────
+async function loadAll() {
+  await Promise.allSettled([
+    loadKPIs(),
+    loadEdad(),
+    loadArtistas(),
+    loadConsentimiento(),
+    loadIntereses(),
+    loadFursona(),
+    loadMatrizDias(),
+    loadPlataformas(),
+    loadPaises(),
+    loadMapaMundial(),
+    loadGeografia(),
+    loadTipos(),
+    loadDispositivos(),
+    loadCanales(),
+    loadTemas(),
+    loadActividad(),
+    buscarInteracciones(),
+  ]);
+}
+
+// ─────────────────────── ① KPIs ───────────────────────
+async function loadKPIs() {
+  const d = await apiFetch('/api/metricas/resumen');
+  document.getElementById('kTotalUsuarios').textContent = d.total_usuarios.toLocaleString();
+  document.getElementById('kActivos').textContent = d.usuarios_activos.toLocaleString();
+  document.getElementById('kRiesgo').textContent = d.usuarios_en_riesgo.toLocaleString();
+  document.getElementById('kInactivos').textContent = d.usuarios_inactivos.toLocaleString();
+  document.getElementById('kInteracciones').textContent = d.total_interacciones.toLocaleString();
+  
+  const s = d.sentimiento_promedio;
+  document.getElementById('kSentimiento').textContent = (s >= 0 ? '+' : '') + s.toFixed(3);
+  const pct = Math.round(((s + 1) / 2) * 100);
+  document.getElementById('kSentCursor').style.left = `${Math.min(Math.max(pct, 5), 95)}%`;
+
+  const tot = d.total_usuarios;
+  const actPct = ((d.usuarios_activos / tot) * 100).toFixed(1);
+  const rPct = ((d.usuarios_en_riesgo / tot) * 100).toFixed(1);
+  const iPct = ((d.usuarios_inactivos / tot) * 100).toFixed(1);
+  document.getElementById('kActivosPct').textContent = `${actPct}% del total`;
+
+  document.getElementById('legendActivo').textContent = `Activos (${actPct}%)`;
+  document.getElementById('legendRiesgo').textContent = `En Riesgo (${rPct}%)`;
+  document.getElementById('legendInactivo').textContent = `Inactivos (${iPct}%)`;
+
+  const bar = document.getElementById('statusStackedBar');
+  bar.innerHTML = `
+    <div class="stacked-seg bg-emerald-500" style="flex:${d.usuarios_activos}">${actPct}%</div>
+    <div class="stacked-seg bg-amber-400" style="flex:${d.usuarios_en_riesgo}">${rPct}%</div>
+    <div class="stacked-seg bg-rose-400" style="flex:${d.usuarios_inactivos}">${iPct}%</div>
+  `;
+}
+
+// ─────────────────────── ② DEMOGRAFÍA ───────────────────────
+let chartEdadInst, chartArtistasInst, chartConsentimientoInst;
+
+async function loadEdad() {
+  const data = await apiFetch('/api/metricas/rangos-edad');
+  const rangos = {};
+  data.forEach(r => {
+    if (!rangos[r.rango_edad]) rangos[r.rango_edad] = { activo: 0, en_riesgo: 0, inactivo: 0 };
+    rangos[r.rango_edad][r.estatus] = (rangos[r.rango_edad][r.estatus] || 0) + r.total;
+  });
+  const labels = Object.keys(rangos).sort();
+
+  if (chartEdadInst) chartEdadInst.destroy();
+  chartEdadInst = new Chart(document.getElementById('chartEdad'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Activo', data: labels.map(l => rangos[l].activo || 0), backgroundColor: '#10b981', borderRadius: 6 },
+        { label: 'En Riesgo', data: labels.map(l => rangos[l].en_riesgo || 0), backgroundColor: '#fbbf24', borderRadius: 0 },
+        { label: 'Inactivo', data: labels.map(l => rangos[l].inactivo || 0), backgroundColor: '#f87171', borderRadius: 0 },
+      ]
+    },
+    options: {
+      ...chartLightDefaults,
+      plugins: { ...chartLightDefaults.plugins, tooltip: { mode: 'index' } },
+      scales: {
+        x: { ...lightScales().x, stacked: true },
+        y: { ...lightScales().y, stacked: true }
+      }
+    }
+  });
+}
+
+async function loadArtistas() {
+  const d = await apiFetch('/api/metricas/artistas');
+  const total = d.artistas + d.no_artistas;
+  document.getElementById('artistasStats').textContent =
+    `${d.artistas} creadores (${((d.artistas/total)*100).toFixed(1)}%) · ${d.no_artistas} no artistas`;
+
+  if (chartArtistasInst) chartArtistasInst.destroy();
+  chartArtistasInst = new Chart(document.getElementById('chartArtistas'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Artistas', 'No Artistas'],
+      datasets: [{
+        data: [d.artistas, d.no_artistas],
+        backgroundColor: ['#059669', '#cbd5e1'],
+        borderWidth: 2,
+        borderColor: '#ffffff'
+      }]
+    },
+    options: {
+      ...chartLightDefaults,
+      cutout: '70%',
+      plugins: { ...chartLightDefaults.plugins, legend: { position: 'bottom' } }
+    }
+  });
+}
+
+async function loadConsentimiento() {
+  const d = await apiFetch('/api/metricas/consentimiento');
+  document.getElementById('consentimientoNote').textContent =
+    `✓ Regla de Consentimiento: ${d.sin_consentimiento} usuarios purgados sin fugas geográficas.`;
+
+  if (chartConsentimientoInst) chartConsentimientoInst.destroy();
+  chartConsentimientoInst = new Chart(document.getElementById('chartConsentimiento'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Con consentimiento', 'Sin consentimiento'],
+      datasets: [{
+        data: [d.con_consentimiento, d.sin_consentimiento],
+        backgroundColor: ['#10b981', '#f87171'],
+        borderWidth: 2,
+        borderColor: '#ffffff'
+      }]
+    },
+    options: {
+      ...chartLightDefaults,
+      cutout: '70%',
+      plugins: { ...chartLightDefaults.plugins, legend: { position: 'bottom' } }
+    }
+  });
+}
+
+// ─────────────────────── ③ INTERESES & FURSONA ───────────────────────
+let chartFursonaInst;
+
+async function loadIntereses() {
+  const data = await apiFetch('/api/metricas/intereses');
+  const max = data[0]?.total || 1;
+  document.getElementById('interesesBars').innerHTML = data.slice(0, 10).map((item, i) =>
+    makeBarH(item.interes, item.total, max, DISTINCT_COLORS[i % DISTINCT_COLORS.length])
+  ).join('');
+}
+
+async function loadFursona() {
+  const data = await apiFetch('/api/metricas/fursona');
+  if (chartFursonaInst) chartFursonaInst.destroy();
+  chartFursonaInst = new Chart(document.getElementById('chartFursona'), {
+    type: 'bar',
+    data: {
+      labels: data.map(d => d.especie),
+      datasets: [{
+        label: 'Miembros',
+        data: data.map(d => d.total),
+        backgroundColor: DISTINCT_COLORS,
+        borderRadius: 6
+      }]
+    },
+    options: {
+      ...chartLightDefaults,
+      indexAxis: 'y',
+      plugins: { ...chartLightDefaults.plugins, legend: { display: false } },
+      scales: lightScales()
+    }
+  });
+}
+
+// ─────────────────────── ④ MAPA DE CALOR: DIAS X TIPOS ───────────────────────
+async function loadMatrizDias() {
+  const data = await apiFetch('/api/metricas/interacciones/matriz-dias');
+  const tbody = document.getElementById('heatmapBody');
+  const tfoot = document.getElementById('heatmapFooter');
+  
+  const dias = data.dias;
+  const tipos = data.tipos;
+  const matriz = data.matriz;
+  const totalesDia = data.totales_dia;
+  const totalesTipo = data.totales_tipo;
+
+  function getHeatClass(val) {
+    if (val === 0) return 'bg-slate-50 text-slate-300';
+    if (val <= 3) return 'bg-emerald-50 text-emerald-800 font-medium';
+    if (val <= 8) return 'bg-emerald-200 text-emerald-900 font-semibold';
+    if (val <= 14) return 'bg-emerald-400 text-white font-bold';
+    return 'bg-emerald-600 text-white font-extrabold shadow-sm';
+  }
+
+  const nombresTipo = {
+    mensaje: 'Mensaje directo',
+    comentario: 'Comentario en muro',
+    reaccion: 'Reacción / Like',
+    respuesta_encuesta: 'Respuesta de encuesta',
+    rsvp_evento: 'RSVP Evento'
+  };
+
+  let rowsHtml = '';
+  tipos.forEach(tipo => {
+    rowsHtml += `<tr class="border-b border-slate-100 hover:bg-slate-50 transition-colors">
+      <td class="py-2.5 px-3 font-semibold text-slate-700">${nombresTipo[tipo] || tipo}</td>`;
+    
+    dias.forEach(dia => {
+      const val = matriz[dia][tipo] || 0;
+      rowsHtml += `<td class="p-1 text-center">
+        <div class="heat-cell py-1.5 px-1 rounded-md text-xs ${getHeatClass(val)}">
+          ${val}
+        </div>
+      </td>`;
+    });
+
+    rowsHtml += `<td class="py-2.5 px-3 text-center font-extrabold text-emerald-900 bg-emerald-50/60">${totalesTipo[tipo] || 0}</td>
+    </tr>`;
+  });
+
+  tbody.innerHTML = rowsHtml;
+
+  let footHtml = `<td class="py-2.5 px-3 rounded-l-lg">Total del Día</td>`;
+  let granTotal = 0;
+  dias.forEach(dia => {
+    const tot = totalesDia[dia] || 0;
+    granTotal += tot;
+    footHtml += `<td class="py-2.5 px-2 text-center text-emerald-800">${tot}</td>`;
+  });
+  footHtml += `<td class="py-2.5 px-3 text-center text-emerald-900 bg-emerald-100/70 rounded-r-lg">${granTotal}</td>`;
+  tfoot.innerHTML = footHtml;
+}
+
+// ─────────────────────── ⑤ PLATAFORMAS, MAPA LEAFLET & GEOGRAFÍA ───────────────────────
+let chartPlataformasInst, chartGeografiaInst;
+
+async function loadPlataformas() {
+  const data = await apiFetch('/api/metricas/plataformas');
+  const platforms = [...new Set(data.map(d => d.plataforma_principal))].sort();
+  const activo = platforms.map(p => (data.find(d => d.plataforma_principal === p && d.estatus === 'activo') || { total: 0 }).total);
+  const riesgo = platforms.map(p => (data.find(d => d.plataforma_principal === p && d.estatus === 'en_riesgo') || { total: 0 }).total);
+  const inactivo = platforms.map(p => (data.find(d => d.plataforma_principal === p && d.estatus === 'inactivo') || { total: 0 }).total);
+
+  if (chartPlataformasInst) chartPlataformasInst.destroy();
+  chartPlataformasInst = new Chart(document.getElementById('chartPlataformas'), {
+    type: 'bar',
+    data: {
+      labels: platforms,
+      datasets: [
+        { label: 'Activo', data: activo, backgroundColor: '#10b981', borderRadius: 6, stack: 's' },
+        { label: 'En Riesgo', data: riesgo, backgroundColor: '#fbbf24', borderRadius: 0, stack: 's' },
+        { label: 'Inactivo', data: inactivo, backgroundColor: '#f87171', borderRadius: [0, 0, 6, 6], stack: 's' },
+      ]
+    },
+    options: {
+      ...chartLightDefaults,
+      plugins: { ...chartLightDefaults.plugins, tooltip: { mode: 'index' } },
+      scales: lightScales()
+    }
+  });
+}
+
+async function loadPaises() {
+  const data = await apiFetch('/api/metricas/paises');
+  const max = data[0]?.total || 1;
+  document.getElementById('paisesBars').innerHTML = data.slice(0, 8).map((item, i) =>
+    makeBarH(item.pais, item.total, max, DISTINCT_COLORS[i % DISTINCT_COLORS.length])
+  ).join('');
+}
+
+// MAPA LEAFLET INTERACTIVO GLOBAL
+async function loadMapaMundial() {
+  try {
+    const puntos = await apiFetch('/api/metricas/mapa-puntos');
+    
+    // Inicializar mapa solo si no existe
+    if (!leafletMap) {
+      leafletMap = L.map('mapaGlobal', {
+        center: [21.5, -75.0],
+        zoom: 3,
+        minZoom: 2,
+        maxZoom: 12,
+        scrollWheelZoom: false
+      });
+
+      // Capa base estándar OpenStreetMap 100% gratuita y sin necesidad de API Key ni registro
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        maxZoom: 19
+      }).addTo(leafletMap);
+    }
+
+    // Agregar círculos por cada ciudad/cluster
+    puntos.forEach(p => {
+      if (p.lat && p.lon) {
+        // Radio proporcional a la cantidad de miembros (entre 6 y 22 píxeles)
+        const radius = Math.min(Math.max(Math.sqrt(p.total) * 2.2, 7), 24);
+        
+        const circle = L.circleMarker([p.lat, p.lon], {
+          radius: radius,
+          fillColor: '#059669',
+          color: '#ffffff',
+          weight: 2,
+          opacity: 1,
+          fillOpacity: 0.82
+        }).addTo(leafletMap);
+
+        circle.bindPopup(`
+          <div style="font-size:12px; line-height:1.4;">
+            <strong style="color:#047857; font-size:13px;">${p.ciudad}</strong>, ${p.pais}<br/>
+            <span style="color:#64748b; font-size:11px;">Estado/Región: ${p.estado || 'N/A'}</span><br/>
+            <div style="margin-top:4px; padding:3px 6px; background:#ecfdf5; border-radius:6px; font-weight:bold; color:#065f46; display:inline-block;">
+              👥 ${p.total} miembros auditados
+            </div>
+          </div>
+        `);
+      }
+    });
+
+    // InvalidateSize para que renderice correctamente el canvas dentro de divs dinámicos
+    setTimeout(() => { if (leafletMap) leafletMap.invalidateSize(); }, 400);
+
+  } catch (err) {
+    console.error('Error cargando mapa:', err);
+  }
+}
+
+async function loadGeografia() {
+  const data = await apiFetch('/api/metricas/geografia');
+  const top10 = data.sort((a, b) => b.total - a.total).slice(0, 10);
+
+  if (chartGeografiaInst) chartGeografiaInst.destroy();
+  chartGeografiaInst = new Chart(document.getElementById('chartGeografia'), {
+    type: 'doughnut',
+    data: {
+      labels: top10.map(d => d.estado),
+      datasets: [{
+        data: top10.map(d => d.total),
+        backgroundColor: DISTINCT_COLORS,
+        borderWidth: 2,
+        borderColor: '#ffffff'
+      }]
+    },
+    options: {
+      ...chartLightDefaults,
+      cutout: '55%',
+      plugins: {
+        ...chartLightDefaults.plugins,
+        legend: { position: 'right', labels: { boxWidth: 10, font: { size: 10 } } }
+      }
+    }
+  });
+
+  const max = top10[0]?.total || 1;
+  document.getElementById('estadosBars').innerHTML = data.sort((a, b) => b.total - a.total).slice(0, 20).map((item, i) =>
+    makeBarH(item.estado, item.total, max, DISTINCT_COLORS[i % DISTINCT_COLORS.length])
+  ).join('');
+}
+
+// ─────────────────────── ⑥ INTERACCIONES TÉCNICAS (COLORES DIFERENCIADOS) ───────────────────────
+let chartTiposInst, chartDispositivosInst, chartCanalesInst;
+
+async function loadTipos() {
+  const data = await apiFetch('/api/metricas/interacciones/tipos');
+  
+  // Colores contrastantes específicos y fijos para cada tipo de interacción:
+  // mensaje -> Esmeralda, comentario -> Azul, reaccion -> Ámbar, respuesta_encuesta -> Púrpura, rsvp_evento -> Rosa
+  const tipoColorMap = {
+    'mensaje': '#059669',            // Esmeralda
+    'comentario': '#0284c7',         // Azul brillante
+    'reaccion': '#f59e0b',           // Ámbar
+    'respuesta_encuesta': '#8b5cf6', // Púrpura
+    'rsvp_evento': '#ec4899'         // Rosa/Fucsia
+  };
+  
+  const labels = data.map(d => d.tipo);
+  const bgColors = labels.map(t => tipoColorMap[t] || '#64748b');
+
+  if (chartTiposInst) chartTiposInst.destroy();
+  chartTiposInst = new Chart(document.getElementById('chartTipos'), {
+    type: 'doughnut',
+    data: {
+      labels: labels,
+      datasets: [{
+        data: data.map(d => d.total),
+        backgroundColor: bgColors,
+        borderWidth: 2,
+        borderColor: '#ffffff'
+      }]
+    },
+    options: {
+      ...chartLightDefaults,
+      cutout: '60%',
+      plugins: {
+        ...chartLightDefaults.plugins,
+        legend: {
+          position: 'top',
+          labels: { boxWidth: 10, font: { size: 10, weight: '600' }, padding: 6 }
+        }
+      }
+    }
+  });
+}
+
+async function loadDispositivos() {
+  const data = await apiFetch('/api/metricas/interacciones/dispositivos');
+  if (chartDispositivosInst) chartDispositivosInst.destroy();
+  chartDispositivosInst = new Chart(document.getElementById('chartDispositivos'), {
+    type: 'pie',
+    data: {
+      labels: data.map(d => d.dispositivo),
+      datasets: [{
+        data: data.map(d => d.total),
+        backgroundColor: ['#10b981', '#0284c7', '#8b5cf6', '#64748b'],
+        borderWidth: 2,
+        borderColor: '#ffffff'
+      }]
+    },
+    options: chartLightDefaults
+  });
+}
+
+async function loadCanales() {
+  const data = await apiFetch('/api/metricas/interacciones/canales');
+  if (chartCanalesInst) chartCanalesInst.destroy();
+  chartCanalesInst = new Chart(document.getElementById('chartCanales'), {
+    type: 'polarArea',
+    data: {
+      labels: data.map(d => d.canal),
+      datasets: [{
+        data: data.map(d => d.total),
+        backgroundColor: DISTINCT_COLORS.map(c => c + 'cc')
+      }]
+    },
+    options: {
+      ...chartLightDefaults,
+      scales: {
+        r: {
+          ticks: { color: '#64748b', backdropColor: 'transparent', font: { size: 9 } },
+          grid: { color: 'rgba(226, 232, 240, 0.8)' }
+        }
+      }
+    }
+  });
+}
+
+async function loadTemas() {
+  const data = await apiFetch('/api/metricas/interacciones/temas');
+  const max = data[0]?.total || 1;
+  document.getElementById('temasBars').innerHTML = data.map((item, i) =>
+    makeBarH(item.tema.replace(/_/g, ' '), item.total, max, DISTINCT_COLORS[i % DISTINCT_COLORS.length])
+  ).join('');
+}
+
+// ─────────────────────── ⑦ ACTIVIDAD (FILTRANDO INACTIVOS VACÍOS) ───────────────────────
+let chartActividadMsjInst, chartActividadEvInst;
+
+async function loadActividad() {
+  const d = await apiFetch('/api/metricas/actividad');
+  const labels = ['activo', 'en_riesgo'];
+  const labelNames = ['Miembros Activos', 'En Riesgo'];
+
+  if (chartActividadMsjInst) chartActividadMsjInst.destroy();
+  chartActividadMsjInst = new Chart(document.getElementById('chartActividadMsj'), {
+    type: 'bar',
+    data: {
+      labels: labelNames,
+      datasets: [
+        { label: 'Mensajes prom.', data: labels.map(l => d.mensajes_promedio[l] || 0), backgroundColor: '#059669', borderRadius: 6 },
+        { label: 'Reacciones prom.', data: labels.map(l => d.reacciones_promedio[l] || 0), backgroundColor: '#0284c7', borderRadius: 6 },
+      ]
+    },
+    options: { ...chartLightDefaults, scales: lightScales() }
+  });
+
+  if (chartActividadEvInst) chartActividadEvInst.destroy();
+  chartActividadEvInst = new Chart(document.getElementById('chartActividadEv'), {
+    type: 'bar',
+    data: {
+      labels: labelNames,
+      datasets: [
+        { label: 'Eventos asistidos prom.', data: labels.map(l => d.eventos_promedio[l] || 0), backgroundColor: '#d97706', borderRadius: 6 },
+        { label: 'Comisiones compradas prom.', data: labels.map(l => d.comisiones_promedio[l] || 0), backgroundColor: '#8b5cf6', borderRadius: 6 },
+      ]
+    },
+    options: { ...chartLightDefaults, scales: lightScales() }
+  });
+}
+
+// ─────────────────────── ⑧ TABLA DE INTERACCIONES CON FILTRO ───────────────────────
+async function buscarInteracciones() {
+  const uid = document.getElementById('filtroUsuario').value.trim();
+  const canal = document.getElementById('filtroCanal').value;
+  const limit = document.getElementById('filtroLimit').value;
+  
+  let url = `/api/interacciones/buscar?limit=${limit}`;
+  if (uid) url += `&usuario=${encodeURIComponent(uid)}`;
+  if (canal) url += `&canal=${encodeURIComponent(canal)}`;
+
+  const data = await apiFetch(url);
+  renderTabla(data);
+}
+
+function limpiarFiltro() {
+  document.getElementById('filtroUsuario').value = '';
+  document.getElementById('filtroCanal').value = '';
+  buscarInteracciones();
+}
+
+function renderTabla(items) {
+  const tbody = document.getElementById('tablaInteracciones');
+  const vacia = document.getElementById('tablaVacia');
+  const conteo = document.getElementById('tablaConteo');
+  tbody.innerHTML = '';
+  
+  if (!items.length) {
+    vacia.classList.remove('hidden');
+    conteo.textContent = '0 resultados';
+    return;
+  }
+  vacia.classList.add('hidden');
+  conteo.textContent = `Mostrando ${items.length} registro(s)`;
+
+  items.forEach(item => {
+    const tr = document.createElement('tr');
+    tr.className = 'table-row transition-colors';
+    const etiquetas = (item.etiquetas || []).map(e => `<span class="badge badge-slate mr-1 mb-1">${e}</span>`).join('');
+    const ts = item.timestamp ? item.timestamp.replace('T', ' ').replace('Z', '') : '—';
+    
+    tr.innerHTML = `
+      <td class="px-3 py-2.5 font-mono text-slate-500 font-semibold">${item.id || '—'}</td>
+      <td class="px-3 py-2.5 font-mono text-emerald-700 font-bold">${item.id_usuario || '—'}</td>
+      <td class="px-3 py-2.5 text-slate-600 whitespace-nowrap">${ts}</td>
+      <td class="px-3 py-2.5"><span class="badge badge-teal">${item.canal || '—'}</span></td>
+      <td class="px-3 py-2.5">${tipoBadge(item.tipo)}</td>
+      <td class="px-3 py-2.5 text-slate-700 font-medium">${(item.tema || '—').replace(/_/g, ' ')}</td>
+      <td class="px-3 py-2.5 text-slate-600 max-w-xs truncate" title="${item.texto || ''}">${item.texto || '—'}</td>
+      <td class="px-3 py-2.5 text-center">${sentBadge(item.sentimiento)}</td>
+      <td class="px-3 py-2.5 text-slate-600">${item.dispositivo || '—'}</td>
+      <td class="px-3 py-2.5">${etiquetas || '—'}</td>
+      <td class="px-3 py-2.5 text-center font-bold text-slate-700">${item.reacciones_recibidas ?? '0'}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+document.getElementById('filtroUsuario')?.addEventListener('keydown', e => { if (e.key === 'Enter') buscarInteracciones(); });
+</script>
+</body>
+</html>
