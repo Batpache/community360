@@ -97,6 +97,39 @@
     /* Estilos del Mapa Leaflet */
     #mapaGlobal { height: 380px; width: 100%; border-radius: 12px; z-index: 1; }
     .leaflet-popup-content-wrapper { border-radius: 10px; font-family: 'Plus Jakarta Sans', sans-serif; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+
+    /* Estilos de Pestañas / Apartados de Navegación */
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.5rem 0.95rem;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+      user-select: none;
+    }
+    .tab-active {
+      background: linear-gradient(135deg, #059669, #047857);
+      color: #ffffff !important;
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
+      border: 1px solid #047857;
+    }
+    .tab-inactive {
+      background: #ffffff;
+      color: #64748b;
+      border: 1px solid #e2e8f0;
+    }
+    .tab-inactive:hover {
+      background: #f8fafc;
+      color: #0f172a;
+      border-color: #cbd5e1;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body class="min-h-screen">
@@ -168,406 +201,547 @@
 </header>
 
 <!-- CONTENEDOR PRINCIPAL -->
-<main class="max-w-7xl mx-auto px-6 py-8 space-y-8">
+<main class="max-w-7xl mx-auto px-6 py-6 space-y-6">
 
-  <!-- ══ ① KPIs GENERALES & ESTADO ══ -->
-  <section class="space-y-4">
-    <div class="flex items-center justify-between">
-      <p class="section-title">① Métricas Principales del Padrón</p>
-      <span class="text-xs text-slate-400 font-medium">Actualizado en tiempo real</span>
-    </div>
-    
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-      <div class="kpi-card p-4">
-        <p class="text-xs font-medium text-slate-500 mb-1">Padrón Total</p>
-        <p id="kTotalUsuarios" class="text-2xl lg:text-3xl font-extrabold text-slate-800">—</p>
-        <p class="text-[11px] text-slate-400 mt-1">Miembros auditados</p>
+  <!-- ══ BARRA DE NAVEGACIÓN POR APARTADOS (PESTAÑAS) ══ -->
+  <div class="sticky top-16 z-30 bg-white/95 backdrop-blur-md border border-slate-200/80 rounded-2xl p-2 shadow-sm">
+    <div class="flex items-center justify-between gap-3">
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+        <button id="tab-btn-resumen" onclick="cambiarSeccion('resumen')" class="tab-btn tab-active">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+          <span>Resumen Ejecutivo</span>
+        </button>
+        <button id="tab-btn-demografia" onclick="cambiarSeccion('demografia')" class="tab-btn tab-inactive">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <span>Demografía e Identidad</span>
+        </button>
+        <button id="tab-btn-geografia" onclick="cambiarSeccion('geografia')" class="tab-btn tab-inactive">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span>Geografía y Canales</span>
+        </button>
+        <button id="tab-btn-actividad" onclick="cambiarSeccion('actividad')" class="tab-btn tab-inactive">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          <span>Actividad y Hábitos</span>
+        </button>
+        <button id="tab-btn-explorador" onclick="cambiarSeccion('explorador')" class="tab-btn tab-inactive">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <span>Explorador de Datos</span>
+        </button>
       </div>
-      <div class="kpi-card p-4 border-l-4 border-l-emerald-500">
-        <p class="text-xs font-medium text-slate-500 mb-1">Activos</p>
-        <p id="kActivos" class="text-2xl lg:text-3xl font-extrabold text-emerald-600">—</p>
-        <p id="kActivosPct" class="text-[11px] text-emerald-700 font-medium mt-1">—</p>
-      </div>
-      <div class="kpi-card p-4 border-l-4 border-l-amber-400">
-        <p class="text-xs font-medium text-slate-500 mb-1">En Riesgo</p>
-        <p id="kRiesgo" class="text-2xl lg:text-3xl font-extrabold text-amber-500">—</p>
-        <p class="text-[11px] text-amber-700 font-medium mt-1">Baja actividad</p>
-      </div>
-      <div class="kpi-card p-4 border-l-4 border-l-rose-400">
-        <p class="text-xs font-medium text-slate-500 mb-1">Inactivos</p>
-        <p id="kInactivos" class="text-2xl lg:text-3xl font-extrabold text-rose-500">—</p>
-        <p class="text-[11px] text-rose-700 font-medium mt-1">Sin interacción</p>
-      </div>
-      <div class="kpi-card p-4 border-l-4 border-l-blue-500">
-        <p class="text-xs font-medium text-slate-500 mb-1">Interacciones</p>
-        <p id="kInteracciones" class="text-2xl lg:text-3xl font-extrabold text-blue-600">—</p>
-        <p class="text-[11px] text-blue-700 font-medium mt-1">Registros válidos</p>
-      </div>
-      <div class="kpi-card p-4">
-        <p class="text-xs font-medium text-slate-500 mb-1">Sentimiento</p>
-        <p id="kSentimiento" class="text-2xl lg:text-3xl font-extrabold text-brand-700">—</p>
-        <div class="mt-2 sentiment-bar">
-          <div id="kSentCursor" class="sentiment-cursor" style="left:50%"></div>
-        </div>
+      <div class="shrink-0 pl-2 border-l border-slate-200">
+        <button id="tab-btn-todos" onclick="cambiarSeccion('todos')" class="tab-btn tab-inactive text-slate-500 hover:text-slate-800" title="Ver todos los apartados desplegados en pantalla">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+          <span class="hidden sm:inline">Ver Todo</span>
+        </button>
       </div>
     </div>
+  </div>
 
-    <!-- Barra de proporción de estatus -->
-    <div class="card p-4">
-      <div class="flex items-center justify-between mb-2">
-        <span class="text-xs font-bold text-slate-700 uppercase tracking-wide">Distribución Proporcional de Estatus</span>
-        <div class="flex gap-4 text-xs">
-          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500"></span><strong id="legendActivo">Activos</strong></span>
-          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-400"></span><strong id="legendRiesgo">En Riesgo</strong></span>
-          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-rose-400"></span><strong id="legendInactivo">Inactivos</strong></span>
+  <!-- ═══════════════════ APARTADO 1: RESUMEN EJECUTIVO ═══════════════════ -->
+  <div id="seccion-resumen" class="space-y-6 fade-in">
+    <!-- Encabezado de Apartado -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="badge badge-emerald">Apartado 1 / 5</span>
+          <h2 class="text-lg font-extrabold text-slate-800">Panel General y Resumen Ejecutivo</h2>
         </div>
+        <p class="text-xs text-slate-500 mt-0.5">Visión consolidada del padrón comunitario, salud del sistema y eventos en vivo.</p>
       </div>
-      <div id="statusStackedBar" class="stacked-bar"></div>
-    </div>
-  </section>
-
-  <!-- ══ ② DEMOGRAFÍA DE USUARIOS ══ -->
-  <section class="space-y-4">
-    <p class="section-title">② Demografía y Privacidad de la Comunidad</p>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-      <!-- Rangos de Edad -->
-      <div class="card p-5 flex flex-col justify-between">
-        <div>
-          <h3 class="text-sm font-bold text-slate-800 mb-1">Rangos de Edad por Estatus</h3>
-          <p class="text-xs text-slate-500 mb-4">Concentración generacional de los miembros</p>
-        </div>
-        <div class="relative h-60">
-          <canvas id="chartEdad"></canvas>
-        </div>
-      </div>
-      
-      <!-- Artistas vs No Artistas -->
-      <div class="card p-5 flex flex-col justify-between">
-        <div>
-          <h3 class="text-sm font-bold text-slate-800 mb-1">Creadores de Contenido</h3>
-          <p class="text-xs text-slate-500 mb-3">Proporción de artistas verificados</p>
-        </div>
-        <div class="relative h-52">
-          <canvas id="chartArtistas"></canvas>
-        </div>
-        <div id="artistasStats" class="mt-3 text-center text-xs font-semibold text-slate-600 py-1.5 bg-slate-50 rounded-lg"></div>
-      </div>
-      
-      <!-- Consentimiento de Datos -->
-      <div class="card p-5 flex flex-col justify-between">
-        <div>
-          <h3 class="text-sm font-bold text-slate-800 mb-1">Consentimiento de Ubicación</h3>
-          <p class="text-xs text-slate-500 mb-3">Auditoría de privacidad (Etapa 6 ETL)</p>
-        </div>
-        <div class="relative h-52">
-          <canvas id="chartConsentimiento"></canvas>
-        </div>
-        <div id="consentimientoNote" class="mt-3 text-center text-xs text-emerald-800 font-medium py-1.5 bg-emerald-50 rounded-lg border border-emerald-100"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ══ ③ CULTURA, INTERESES Y FURSONA ══ -->
-  <section class="space-y-4">
-    <p class="section-title">③ Intereses Temáticos e Identidad</p>
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-      <!-- Intereses Principales -->
-      <div class="card p-5">
-        <h3 class="text-sm font-bold text-slate-800 mb-1">Top 10 Intereses Principales</h3>
-        <p class="text-xs text-slate-500 mb-4">Temas de afinidad declarados al ingresar</p>
-        <div id="interesesBars" class="space-y-2.5"></div>
-      </div>
-
-      <!-- Especies de Fursona -->
-      <div class="card p-5 flex flex-col justify-between">
-        <div>
-          <h3 class="text-sm font-bold text-slate-800 mb-1">Especies de Fursona / Avatar</h3>
-          <p class="text-xs text-slate-500 mb-3">Identidad representativa en la comunidad</p>
-        </div>
-        <div class="relative h-72">
-          <canvas id="chartFursona"></canvas>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ══ ④ CALENDARIO / MATRIZ DE FRECUENCIA POR DÍAS ══ -->
-  <section class="space-y-4">
-    <div class="flex items-center justify-between">
-      <p class="section-title">④ Mapa de Calor: Actividad por Día de la Semana y Tipo de Interacción</p>
-      <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">Matriz Analítica</span>
-    </div>
-
-    <div class="card p-5">
-      <p class="text-xs text-slate-500 mb-4">
-        Frecuencia de interacciones procesadas cruzando el día de la semana contra el tipo de interacción. Los tonos verdes más intensos indican mayor volumen de actividad.
-      </p>
-      
-      <!-- Tabla Heatmap -->
-      <div class="overflow-x-auto">
-        <table class="w-full text-xs border-collapse">
-          <thead>
-            <tr class="border-b border-slate-200 text-slate-700 font-bold">
-              <th class="text-left py-2.5 px-3 bg-slate-50 rounded-l-lg">Tipo de Interacción</th>
-              <th class="text-center py-2.5 px-2 bg-slate-50">Lunes</th>
-              <th class="text-center py-2.5 px-2 bg-slate-50">Martes</th>
-              <th class="text-center py-2.5 px-2 bg-slate-50">Miércoles</th>
-              <th class="text-center py-2.5 px-2 bg-slate-50">Jueves</th>
-              <th class="text-center py-2.5 px-2 bg-slate-50">Viernes</th>
-              <th class="text-center py-2.5 px-2 bg-slate-50">Sábado</th>
-              <th class="text-center py-2.5 px-2 bg-slate-50">Domingo</th>
-              <th class="text-center py-2.5 px-3 bg-emerald-50 text-emerald-800 font-extrabold rounded-r-lg">Total</th>
-            </tr>
-          </thead>
-          <tbody id="heatmapBody">
-            <!-- Rellenado por JS -->
-          </tbody>
-          <tfoot>
-            <tr id="heatmapFooter" class="border-t-2 border-slate-200 font-extrabold text-slate-800 bg-slate-50">
-              <!-- Rellenado por JS -->
-            </tr>
-          </tfoot>
-        </table>
-      </div>
-
-      <!-- Leyenda de intensidad -->
-      <div class="flex items-center justify-end gap-2 mt-4 text-xs text-slate-500">
-        <span>Menor actividad</span>
-        <div class="flex gap-1">
-          <div class="w-5 h-5 rounded bg-emerald-50 border border-emerald-100" title="0-3"></div>
-          <div class="w-5 h-5 rounded bg-emerald-200" title="4-8"></div>
-          <div class="w-5 h-5 rounded bg-emerald-400" title="9-14"></div>
-          <div class="w-5 h-5 rounded bg-emerald-600 text-white font-bold flex items-center justify-center text-[9px]" title="15+">15+</div>
-        </div>
-        <span>Mayor actividad</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- ══ ⑤ PLATAFORMAS, MAPA GEOGRÁFICO Y ESTADOS ══ -->
-  <section class="space-y-4">
-    <p class="section-title">⑤ Canales de Participación y Presencia Geográfica</p>
-    
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-      <!-- Plataformas por Estado -->
-      <div class="card p-5 lg:col-span-2 flex flex-col justify-between">
-        <div>
-          <h3 class="text-sm font-bold text-slate-800 mb-1">Distribución por Red Social Principal</h3>
-          <p class="text-xs text-slate-500 mb-3">Usuarios clasificados por canal y estatus</p>
-        </div>
-        <div class="relative h-64">
-          <canvas id="chartPlataformas"></canvas>
-        </div>
-      </div>
-
-      <!-- Países con consentimiento -->
-      <div class="card p-5">
-        <div class="flex items-center justify-between mb-1">
-          <h3 class="text-sm font-bold text-slate-800">Países Auditados</h3>
-          <span class="badge badge-emerald">Consentimiento = True</span>
-        </div>
-        <p class="text-xs text-slate-500 mb-4">Ubicación protegida por RGPD/LFPDPPP</p>
-        <div id="paisesBars" class="space-y-2.5"></div>
+      <div class="flex items-center gap-2 text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-200 w-fit">
+        <div class="ws-dot"></div>
+        <span>Monitoreo Activo</span>
       </div>
     </div>
 
-    <!-- MAPA GEOGRÁFICO MUNDIAL / REGIONAL INTERACTIVO -->
-    <div class="card p-5 space-y-3">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div>
-          <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-            <span>🗺️ Distribución Geográfica Global de la Comunidad</span>
-            <span class="badge badge-blue">897 miembros ubicados</span>
-          </h3>
-          <p class="text-xs text-slate-500 mt-0.5">
-            Muestra las ubicaciones y concentración de usuarios que otorgaron consentimiento de datos (México, Latinoamérica, España, etc.).
-          </p>
+    <!-- KPIs Principales -->
+    <section class="space-y-4">
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div class="kpi-card p-4">
+          <p class="text-xs font-medium text-slate-500 mb-1">Padrón Total</p>
+          <p id="kTotalUsuarios" class="text-2xl lg:text-3xl font-extrabold text-slate-800">—</p>
+          <p class="text-[11px] text-slate-400 mt-1">Miembros auditados</p>
         </div>
-        <div class="flex items-center gap-2 text-xs text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
-          <span class="w-3 h-3 rounded-full bg-emerald-600 inline-block"></span>
-          <span>Marcadores circulares escalados por volumen</span>
+        <div class="kpi-card p-4 border-l-4 border-l-emerald-500">
+          <p class="text-xs font-medium text-slate-500 mb-1">Activos</p>
+          <p id="kActivos" class="text-2xl lg:text-3xl font-extrabold text-emerald-600">—</p>
+          <p id="kActivosPct" class="text-[11px] text-emerald-700 font-medium mt-1">—</p>
+        </div>
+        <div class="kpi-card p-4 border-l-4 border-l-amber-400">
+          <p class="text-xs font-medium text-slate-500 mb-1">En Riesgo</p>
+          <p id="kRiesgo" class="text-2xl lg:text-3xl font-extrabold text-amber-500">—</p>
+          <p class="text-[11px] text-amber-700 font-medium mt-1">Baja actividad</p>
+        </div>
+        <div class="kpi-card p-4 border-l-4 border-l-rose-400">
+          <p class="text-xs font-medium text-slate-500 mb-1">Inactivos</p>
+          <p id="kInactivos" class="text-2xl lg:text-3xl font-extrabold text-rose-500">—</p>
+          <p class="text-[11px] text-rose-700 font-medium mt-1">Sin interacción</p>
+        </div>
+        <div class="kpi-card p-4 border-l-4 border-l-blue-500">
+          <p class="text-xs font-medium text-slate-500 mb-1">Interacciones</p>
+          <p id="kInteracciones" class="text-2xl lg:text-3xl font-extrabold text-blue-600">—</p>
+          <p class="text-[11px] text-blue-700 font-medium mt-1">Registros válidos</p>
+        </div>
+        <div class="kpi-card p-4">
+          <p class="text-xs font-medium text-slate-500 mb-1">Sentimiento</p>
+          <p id="kSentimiento" class="text-2xl lg:text-3xl font-extrabold text-brand-700">—</p>
+          <div class="mt-2 sentiment-bar">
+            <div id="kSentCursor" class="sentiment-cursor" style="left:50%"></div>
+          </div>
         </div>
       </div>
-      
-      <!-- Contenedor del Mapa Leaflet -->
-      <div id="mapaGlobal"></div>
-    </div>
 
-    <!-- Estados / Ciudades de México -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-      <div class="card p-5 flex flex-col justify-between">
-        <div>
-          <h3 class="text-sm font-bold text-slate-800 mb-1">Top 10 Estados de la República</h3>
-          <p class="text-xs text-slate-500 mb-3">Concentración geográfica con permiso expreso</p>
-        </div>
-        <div class="relative h-56">
-          <canvas id="chartGeografia"></canvas>
-        </div>
-      </div>
-      <div class="card p-5">
-        <h3 class="text-sm font-bold text-slate-800 mb-1">Desglose Detallado por Estado</h3>
-        <p class="text-xs text-slate-500 mb-3">Padrón de miembros autorizados</p>
-        <div id="estadosBars" class="space-y-2 overflow-y-auto pr-1" style="max-height: 220px;"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ══ ⑥ ANALÍTICA DE INTERACCIONES Y COMPORTAMIENTO (COLORES CONTRASTANTES) ══ -->
-  <section class="space-y-4">
-    <p class="section-title">⑥ Desglose Técnico de Interacciones</p>
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <!-- Tipos de Interacción (COLORES BIEN DIFERENCIADOS) -->
-      <div class="card p-4 flex flex-col justify-between">
-        <div>
-          <h3 class="text-xs font-bold text-slate-700 mb-1">Tipos de Interacción</h3>
-          <p class="text-[11px] text-slate-400 mb-2">Mensaje, comentario, reacción...</p>
-        </div>
-        <div class="relative h-44">
-          <canvas id="chartTipos"></canvas>
-        </div>
-      </div>
-      
-      <!-- Dispositivos Utilizados -->
-      <div class="card p-4 flex flex-col justify-between">
-        <div>
-          <h3 class="text-xs font-bold text-slate-700 mb-1">Dispositivos Utilizados</h3>
-          <p class="text-[11px] text-slate-400 mb-2">Android, iOS, Escritorio, Web</p>
-        </div>
-        <div class="relative h-44">
-          <canvas id="chartDispositivos"></canvas>
-        </div>
-      </div>
-      
-      <!-- Canal de Procedencia -->
-      <div class="card p-4 flex flex-col justify-between">
-        <div>
-          <h3 class="text-xs font-bold text-slate-700 mb-1">Canal de Procedencia</h3>
-          <p class="text-[11px] text-slate-400 mb-2">Discord, Telegram, Facebook...</p>
-        </div>
-        <div class="relative h-44">
-          <canvas id="chartCanales"></canvas>
-        </div>
-      </div>
-      
-      <!-- Temas Recurrentes -->
+      <!-- Barra de proporción de estatus -->
       <div class="card p-4">
-        <h3 class="text-xs font-bold text-slate-700 mb-2">Temas Recurrentes</h3>
-        <div id="temasBars" class="space-y-2 overflow-y-auto pr-1" style="max-height: 175px;"></div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-slate-700 uppercase tracking-wide">Distribución Proporcional de Estatus</span>
+          <div class="flex gap-4 text-xs">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500"></span><strong id="legendActivo">Activos</strong></span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-400"></span><strong id="legendRiesgo">En Riesgo</strong></span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-rose-400"></span><strong id="legendInactivo">Inactivos</strong></span>
+          </div>
+        </div>
+        <div id="statusStackedBar" class="stacked-bar"></div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ══ ⑦ ACTIVIDAD PROMEDIO (SIN ESPACIO MUERTO) ══ -->
-  <section class="space-y-4">
-    <p class="section-title">⑦ Hábitos de Actividad (Últimos 30 días)</p>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-      <!-- Mensajes y Reacciones (Activo vs En Riesgo) -->
-      <div class="card p-5">
+    <!-- Accesos rápidos a los apartados -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <button onclick="cambiarSeccion('demografia')" class="card p-4 text-left hover:border-emerald-500 transition-all hover:shadow-md group">
         <div class="flex items-center justify-between mb-1">
-          <h3 class="text-sm font-bold text-slate-800">Mensajes y Reacciones Promedio</h3>
-          <span class="text-[11px] text-slate-500 font-medium">Inactivos = 0 (filtrados)</span>
+          <span class="text-xs font-bold text-slate-700 group-hover:text-emerald-700">Demografía e Identidad</span>
+          <span class="text-emerald-600 font-bold transition-transform group-hover:translate-x-1">→</span>
         </div>
-        <p class="text-xs text-slate-500 mb-4">Comparativa de volumen entre usuarios activos y en riesgo</p>
-        <div class="relative h-56">
-          <canvas id="chartActividadMsj"></canvas>
-        </div>
-      </div>
-
-      <!-- Eventos y Comisiones -->
-      <div class="card p-5">
+        <p class="text-[11px] text-slate-400">Edades, creadores, privacidad e intereses</p>
+      </button>
+      <button onclick="cambiarSeccion('geografia')" class="card p-4 text-left hover:border-emerald-500 transition-all hover:shadow-md group">
         <div class="flex items-center justify-between mb-1">
-          <h3 class="text-sm font-bold text-slate-800">Eventos y Comisiones Compradas</h3>
-          <span class="text-[11px] text-slate-500 font-medium">Inactivos = 0 (filtrados)</span>
+          <span class="text-xs font-bold text-slate-700 group-hover:text-emerald-700">Geografía y Canales</span>
+          <span class="text-emerald-600 font-bold transition-transform group-hover:translate-x-1">→</span>
         </div>
-        <p class="text-xs text-slate-500 mb-4">Compromiso cultural e inversión en el arte local</p>
-        <div class="relative h-56">
-          <canvas id="chartActividadEv"></canvas>
+        <p class="text-[11px] text-slate-400">Mapa mundial interactivo, países y estados</p>
+      </button>
+      <button onclick="cambiarSeccion('actividad')" class="card p-4 text-left hover:border-emerald-500 transition-all hover:shadow-md group">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-xs font-bold text-slate-700 group-hover:text-emerald-700">Actividad y Hábitos</span>
+          <span class="text-emerald-600 font-bold transition-transform group-hover:translate-x-1">→</span>
+        </div>
+        <p class="text-[11px] text-slate-400">Mapa de calor por días, tipos y hábitos</p>
+      </button>
+      <button onclick="cambiarSeccion('explorador')" class="card p-4 text-left hover:border-emerald-500 transition-all hover:shadow-md group">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-xs font-bold text-slate-700 group-hover:text-emerald-700">Explorador de Datos</span>
+          <span class="text-emerald-600 font-bold transition-transform group-hover:translate-x-1">→</span>
+        </div>
+        <p class="text-[11px] text-slate-400">Búsqueda de interacciones con filtros</p>
+      </button>
+    </div>
+
+    <!-- Feed en Vivo WebSocket -->
+    <section class="space-y-4">
+      <div class="flex items-center justify-between">
+        <p class="section-title">Feed de Sincronización en Tiempo Real</p>
+        <span class="text-xs text-slate-400">Cosmos DB WebSocket Listener</span>
+      </div>
+      <div class="card p-5">
+        <div id="wsFeed" class="space-y-2 overflow-y-auto pr-1" style="max-height: 200px;">
+          <div class="flex items-center gap-3 p-3 rounded-xl bg-emerald-50 border border-emerald-100">
+            <span class="text-emerald-600 font-bold text-sm">⚡</span>
+            <p class="text-xs text-emerald-800 font-medium">Socket activo escuchando nuevas interacciones desde FastAPI y Cosmos DB.</p>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
+  </div>
 
-  <!-- ══ ⑧ TABLA DE INTERACCIONES CON FILTRO AVANZADO ══ -->
-  <section class="space-y-4">
-    <div class="flex items-center justify-between">
-      <p class="section-title">⑧ Explorador y Filtro de Interacciones</p>
-      <div class="flex items-center gap-2 text-xs text-slate-600 font-medium">
+  <!-- ═══════════════════ APARTADO 2: DEMOGRAFÍA E IDENTIDAD ═══════════════════ -->
+  <div id="seccion-demografia" class="space-y-6 fade-in" style="display:none">
+    <!-- Encabezado de Apartado -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="badge badge-teal">Apartado 2 / 5</span>
+          <h2 class="text-lg font-extrabold text-slate-800">Demografía, Privacidad e Identidad Cultural</h2>
+        </div>
+        <p class="text-xs text-slate-500 mt-0.5">Composición generacional, auditoría de consentimiento de ubicación y perfiles identitarios.</p>
+      </div>
+      <span class="text-xs text-emerald-800 bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-200 font-medium">
+        Privacidad RGPD/LFPDPPP
+      </span>
+    </div>
+
+    <!-- ② DEMOGRAFÍA DE USUARIOS -->
+    <section class="space-y-4">
+      <p class="section-title">Demografía y Privacidad de la Comunidad</p>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <!-- Rangos de Edad -->
+        <div class="card p-5 flex flex-col justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800 mb-1">Rangos de Edad por Estatus</h3>
+            <p class="text-xs text-slate-500 mb-4">Concentración generacional de los miembros</p>
+          </div>
+          <div class="relative h-60">
+            <canvas id="chartEdad"></canvas>
+          </div>
+        </div>
+        
+        <!-- Artistas vs No Artistas -->
+        <div class="card p-5 flex flex-col justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800 mb-1">Creadores de Contenido</h3>
+            <p class="text-xs text-slate-500 mb-3">Proporción de artistas verificados</p>
+          </div>
+          <div class="relative h-52">
+            <canvas id="chartArtistas"></canvas>
+          </div>
+          <div id="artistasStats" class="mt-3 text-center text-xs font-semibold text-slate-600 py-1.5 bg-slate-50 rounded-lg"></div>
+        </div>
+        
+        <!-- Consentimiento de Datos -->
+        <div class="card p-5 flex flex-col justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800 mb-1">Consentimiento de Ubicación</h3>
+            <p class="text-xs text-slate-500 mb-3">Auditoría de privacidad (Etapa 6 ETL)</p>
+          </div>
+          <div class="relative h-52">
+            <canvas id="chartConsentimiento"></canvas>
+          </div>
+          <div id="consentimientoNote" class="mt-3 text-center text-xs text-emerald-800 font-medium py-1.5 bg-emerald-50 rounded-lg border border-emerald-100"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ③ CULTURA, INTERESES Y FURSONA -->
+    <section class="space-y-4">
+      <p class="section-title">Intereses Temáticos e Identidad</p>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Intereses Principales -->
+        <div class="card p-5">
+          <h3 class="text-sm font-bold text-slate-800 mb-1">Top 10 Intereses Principales</h3>
+          <p class="text-xs text-slate-500 mb-4">Temas de afinidad declarados al ingresar</p>
+          <div id="interesesBars" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Especies de Fursona -->
+        <div class="card p-5 flex flex-col justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800 mb-1">Especies de Fursona / Avatar</h3>
+            <p class="text-xs text-slate-500 mb-3">Identidad representativa en la comunidad</p>
+          </div>
+          <div class="relative h-72">
+            <canvas id="chartFursona"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ═══════════════════ APARTADO 3: GEOGRAFÍA Y CANALES ═══════════════════ -->
+  <div id="seccion-geografia" class="space-y-6 fade-in" style="display:none">
+    <!-- Encabezado de Apartado -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="badge badge-blue">Apartado 3 / 5</span>
+          <h2 class="text-lg font-extrabold text-slate-800">Presencia Geográfica y Canales de Vinculación</h2>
+        </div>
+        <p class="text-xs text-slate-500 mt-0.5">Mapeo interactivo global, concentración por entidades federativas y plataformas auditadas.</p>
+      </div>
+      <span class="text-xs text-blue-700 bg-blue-50 px-3 py-1.5 rounded-full border border-blue-200 font-medium">
+        Leaflet OSM Global
+      </span>
+    </div>
+
+    <!-- ⑤ PLATAFORMAS, MAPA GEOGRÁFICO Y ESTADOS -->
+    <section class="space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Plataformas por Estado -->
+        <div class="card p-5 lg:col-span-2 flex flex-col justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800 mb-1">Distribución por Red Social Principal</h3>
+            <p class="text-xs text-slate-500 mb-3">Usuarios clasificados por canal y estatus</p>
+          </div>
+          <div class="relative h-64">
+            <canvas id="chartPlataformas"></canvas>
+          </div>
+        </div>
+
+        <!-- Países con consentimiento -->
+        <div class="card p-5">
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="text-sm font-bold text-slate-800">Países Auditados</h3>
+            <span class="badge badge-emerald">Consentimiento = True</span>
+          </div>
+          <p class="text-xs text-slate-500 mb-4">Ubicación protegida por RGPD/LFPDPPP</p>
+          <div id="paisesBars" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <!-- MAPA GEOGRÁFICO MUNDIAL / REGIONAL INTERACTIVO -->
+      <div class="card p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <span>🗺️ Distribución Geográfica Global de la Comunidad</span>
+              <span class="badge badge-blue">897 miembros ubicados</span>
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Muestra las ubicaciones y concentración de usuarios que otorgaron consentimiento de datos (México, Latinoamérica, España, etc.).
+            </p>
+          </div>
+          <div class="flex items-center gap-2 text-xs text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
+            <span class="w-3 h-3 rounded-full bg-emerald-600 inline-block"></span>
+            <span>Marcadores circulares escalados por volumen</span>
+          </div>
+        </div>
+        
+        <!-- Contenedor del Mapa Leaflet -->
+        <div id="mapaGlobal"></div>
+      </div>
+
+      <!-- Estados / Ciudades de México -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="card p-5 flex flex-col justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800 mb-1">Top 10 Estados de la República</h3>
+            <p class="text-xs text-slate-500 mb-3">Concentración geográfica con permiso expreso</p>
+          </div>
+          <div class="relative h-56">
+            <canvas id="chartGeografia"></canvas>
+          </div>
+        </div>
+        <div class="card p-5">
+          <h3 class="text-sm font-bold text-slate-800 mb-1">Desglose Detallado por Estado</h3>
+          <p class="text-xs text-slate-500 mb-3">Padrón de miembros autorizados</p>
+          <div id="estadosBars" class="space-y-2 overflow-y-auto pr-1" style="max-height: 220px;"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ═══════════════════ APARTADO 4: ACTIVIDAD Y HÁBITOS ═══════════════════ -->
+  <div id="seccion-actividad" class="space-y-6 fade-in" style="display:none">
+    <!-- Encabezado de Apartado -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="badge badge-amber">Apartado 4 / 5</span>
+          <h2 class="text-lg font-extrabold text-slate-800">Comportamiento, Frecuencia y Hábitos</h2>
+        </div>
+        <p class="text-xs text-slate-500 mt-0.5">Matriz temporal por día de la semana, hábitos promedio de participación y dispositivos empleados.</p>
+      </div>
+      <span class="text-xs text-amber-800 bg-amber-50 px-3 py-1.5 rounded-full border border-amber-200 font-medium">
+        Matriz 7x5 & Hábitos
+      </span>
+    </div>
+
+    <!-- ④ CALENDARIO / MATRIZ DE FRECUENCIA POR DÍAS -->
+    <section class="space-y-4">
+      <div class="flex items-center justify-between">
+        <p class="section-title">Mapa de Calor: Actividad por Día de la Semana y Tipo de Interacción</p>
+        <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">Matriz Analítica</span>
+      </div>
+
+      <div class="card p-5">
+        <p class="text-xs text-slate-500 mb-4">
+          Frecuencia de interacciones procesadas cruzando el día de la semana contra el tipo de interacción. Los tonos verdes más intensos indican mayor volumen de actividad.
+        </p>
+        
+        <!-- Tabla Heatmap -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-700 font-bold">
+                <th class="text-left py-2.5 px-3 bg-slate-50 rounded-l-lg">Tipo de Interacción</th>
+                <th class="text-center py-2.5 px-2 bg-slate-50">Lunes</th>
+                <th class="text-center py-2.5 px-2 bg-slate-50">Martes</th>
+                <th class="text-center py-2.5 px-2 bg-slate-50">Miércoles</th>
+                <th class="text-center py-2.5 px-2 bg-slate-50">Jueves</th>
+                <th class="text-center py-2.5 px-2 bg-slate-50">Viernes</th>
+                <th class="text-center py-2.5 px-2 bg-slate-50">Sábado</th>
+                <th class="text-center py-2.5 px-2 bg-slate-50">Domingo</th>
+                <th class="text-center py-2.5 px-3 bg-emerald-50 text-emerald-800 font-extrabold rounded-r-lg">Total</th>
+              </tr>
+            </thead>
+            <tbody id="heatmapBody">
+              <!-- Rellenado por JS -->
+            </tbody>
+            <tfoot>
+              <tr id="heatmapFooter" class="border-t-2 border-slate-200 font-extrabold text-slate-800 bg-slate-50">
+                <!-- Rellenado por JS -->
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <!-- Leyenda de intensidad -->
+        <div class="flex items-center justify-end gap-2 mt-4 text-xs text-slate-500">
+          <span>Menor actividad</span>
+          <div class="flex gap-1">
+            <div class="w-5 h-5 rounded bg-emerald-50 border border-emerald-100" title="0-3"></div>
+            <div class="w-5 h-5 rounded bg-emerald-200" title="4-8"></div>
+            <div class="w-5 h-5 rounded bg-emerald-400" title="9-14"></div>
+            <div class="w-5 h-5 rounded bg-emerald-600 text-white font-bold flex items-center justify-center text-[9px]" title="15+">15+</div>
+          </div>
+          <span>Mayor actividad</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ⑦ ACTIVIDAD PROMEDIO -->
+    <section class="space-y-4">
+      <p class="section-title">Hábitos de Actividad (Últimos 30 días)</p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Mensajes y Reacciones (Activo vs En Riesgo) -->
+        <div class="card p-5">
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="text-sm font-bold text-slate-800">Mensajes y Reacciones Promedio</h3>
+            <span class="text-[11px] text-slate-500 font-medium">Inactivos = 0 (filtrados)</span>
+          </div>
+          <p class="text-xs text-slate-500 mb-4">Comparativa de volumen entre usuarios activos y en riesgo</p>
+          <div class="relative h-56">
+            <canvas id="chartActividadMsj"></canvas>
+          </div>
+        </div>
+
+        <!-- Eventos y Comisiones -->
+        <div class="card p-5">
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="text-sm font-bold text-slate-800">Eventos y Comisiones Compradas</h3>
+            <span class="text-[11px] text-slate-500 font-medium">Inactivos = 0 (filtrados)</span>
+          </div>
+          <p class="text-xs text-slate-500 mb-4">Compromiso cultural e inversión en el arte local</p>
+          <div class="relative h-56">
+            <canvas id="chartActividadEv"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ⑥ ANALÍTICA DE INTERACCIONES Y COMPORTAMIENTO -->
+    <section class="space-y-4">
+      <p class="section-title">Desglose Técnico de Interacciones</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Tipos de Interacción -->
+        <div class="card p-4 flex flex-col justify-between">
+          <div>
+            <h3 class="text-xs font-bold text-slate-700 mb-1">Tipos de Interacción</h3>
+            <p class="text-[11px] text-slate-400 mb-2">Mensaje, comentario, reacción...</p>
+          </div>
+          <div class="relative h-44">
+            <canvas id="chartTipos"></canvas>
+          </div>
+        </div>
+        
+        <!-- Dispositivos Utilizados -->
+        <div class="card p-4 flex flex-col justify-between">
+          <div>
+            <h3 class="text-xs font-bold text-slate-700 mb-1">Dispositivos Utilizados</h3>
+            <p class="text-[11px] text-slate-400 mb-2">Android, iOS, Escritorio, Web</p>
+          </div>
+          <div class="relative h-44">
+            <canvas id="chartDispositivos"></canvas>
+          </div>
+        </div>
+        
+        <!-- Canal de Procedencia -->
+        <div class="card p-4 flex flex-col justify-between">
+          <div>
+            <h3 class="text-xs font-bold text-slate-700 mb-1">Canal de Procedencia</h3>
+            <p class="text-[11px] text-slate-400 mb-2">Discord, Telegram, Facebook...</p>
+          </div>
+          <div class="relative h-44">
+            <canvas id="chartCanales"></canvas>
+          </div>
+        </div>
+        
+        <!-- Temas Recurrentes -->
+        <div class="card p-4">
+          <h3 class="text-xs font-bold text-slate-700 mb-2">Temas Recurrentes</h3>
+          <div id="temasBars" class="space-y-2 overflow-y-auto pr-1" style="max-height: 175px;"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ═══════════════════ APARTADO 5: EXPLORADOR DE DATOS ═══════════════════ -->
+  <div id="seccion-explorador" class="space-y-6 fade-in" style="display:none">
+    <!-- Encabezado de Apartado -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="badge badge-emerald">Apartado 5 / 5</span>
+          <h2 class="text-lg font-extrabold text-slate-800">Explorador y Auditoría de Interacciones</h2>
+        </div>
+        <p class="text-xs text-slate-500 mt-0.5">Consulta directa y filtrado multicriterio en Azure Cosmos DB con recepción en tiempo real.</p>
+      </div>
+      <div class="flex items-center gap-2 text-xs font-semibold text-slate-600 bg-slate-50 px-3 py-1.5 rounded-full border border-slate-200">
         <div class="ws-dot" id="wsDotTable"></div>
-        Recepción de eventos en tiempo real
+        <span>Recepción de eventos en vivo</span>
       </div>
     </div>
 
-    <div class="card p-5">
-      <!-- Barra de Filtros -->
-      <div class="flex flex-wrap gap-3 mb-4 items-end bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-        <div>
-          <label class="text-xs font-bold text-slate-600 block mb-1">Filtrar por ID Usuario</label>
-          <input id="filtroUsuario" class="input-clean" placeholder="Ej: U000852" style="width: 150px;"/>
+    <!-- ⑧ TABLA DE INTERACCIONES CON FILTRO AVANZADO -->
+    <section class="space-y-4">
+      <div class="card p-5">
+        <!-- Barra de Filtros -->
+        <div class="flex flex-wrap gap-3 mb-4 items-end bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+          <div>
+            <label class="text-xs font-bold text-slate-600 block mb-1">Filtrar por ID Usuario</label>
+            <input id="filtroUsuario" class="input-clean" placeholder="Ej: U000852" style="width: 150px;"/>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-slate-600 block mb-1">Plataforma / Canal</label>
+            <select id="filtroCanal" class="input-clean" style="width: 140px;">
+              <option value="">Todos los canales</option>
+              <option value="Discord">Discord</option>
+              <option value="Telegram">Telegram</option>
+              <option value="Facebook">Facebook</option>
+              <option value="Instagram">Instagram</option>
+              <option value="TikTok">TikTok</option>
+              <option value="Twitter/X">Twitter/X</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-slate-600 block mb-1">Límite</label>
+            <select id="filtroLimit" class="input-clean" style="width: 90px;">
+              <option value="25">25</option>
+              <option value="50" selected>50</option>
+              <option value="100">100</option>
+            </select>
+          </div>
+          <button onclick="buscarInteracciones()" class="btn-emerald">Buscar</button>
+          <button onclick="limpiarFiltro()" class="text-xs text-slate-600 hover:text-slate-900 font-semibold px-3 py-2">Limpiar filtro</button>
+          <div class="ml-auto text-xs text-slate-500 self-center font-medium" id="tablaConteo"></div>
         </div>
-        <div>
-          <label class="text-xs font-bold text-slate-600 block mb-1">Plataforma / Canal</label>
-          <select id="filtroCanal" class="input-clean" style="width: 140px;">
-            <option value="">Todos los canales</option>
-            <option value="Discord">Discord</option>
-            <option value="Telegram">Telegram</option>
-            <option value="Facebook">Facebook</option>
-            <option value="Instagram">Instagram</option>
-            <option value="TikTok">TikTok</option>
-            <option value="Twitter/X">Twitter/X</option>
-          </select>
-        </div>
-        <div>
-          <label class="text-xs font-bold text-slate-600 block mb-1">Límite</label>
-          <select id="filtroLimit" class="input-clean" style="width: 90px;">
-            <option value="25">25</option>
-            <option value="50" selected>50</option>
-            <option value="100">100</option>
-          </select>
-        </div>
-        <button onclick="buscarInteracciones()" class="btn-emerald">Buscar</button>
-        <button onclick="limpiarFiltro()" class="text-xs text-slate-600 hover:text-slate-900 font-semibold px-3 py-2">Limpiar filtro</button>
-        <div class="ml-auto text-xs text-slate-500 self-center font-medium" id="tablaConteo"></div>
-      </div>
 
-      <!-- Tabla de Datos -->
-      <div class="overflow-x-auto border border-slate-200 rounded-xl" style="max-height: 420px; overflow-y: auto;">
-        <table class="w-full text-xs">
-          <thead class="sticky top-0 bg-slate-100 border-b border-slate-200 text-slate-700 font-bold z-10">
-            <tr>
-              <th class="px-3 py-3 text-left">ID Interacción</th>
-              <th class="px-3 py-3 text-left">Usuario</th>
-              <th class="px-3 py-3 text-left">Timestamp (UTC)</th>
-              <th class="px-3 py-3 text-left">Canal</th>
-              <th class="px-3 py-3 text-left">Tipo</th>
-              <th class="px-3 py-3 text-left">Tema</th>
-              <th class="px-3 py-3 text-left min-w-[200px]">Mensaje / Texto</th>
-              <th class="px-3 py-3 text-center">Sentimiento</th>
-              <th class="px-3 py-3 text-left">Dispositivo</th>
-              <th class="px-3 py-3 text-left">Etiquetas</th>
-              <th class="px-3 py-3 text-center">Reacc.</th>
-            </tr>
-          </thead>
-          <tbody id="tablaInteracciones" class="divide-y divide-slate-100 bg-white">
-            <!-- Rellenado por JS -->
-          </tbody>
-        </table>
-        <p id="tablaVacia" class="text-center text-slate-400 py-8 text-xs font-medium hidden">No se encontraron interacciones para los criterios seleccionados.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- ══ ⑨ FEED EN VIVO WEBSOCKET ══ -->
-  <section class="space-y-4">
-    <p class="section-title">⑨ Feed de Sincronización en Tiempo Real</p>
-    <div class="card p-5">
-      <div id="wsFeed" class="space-y-2 overflow-y-auto pr-1" style="max-height: 180px;">
-        <div class="flex items-center gap-3 p-3 rounded-xl bg-emerald-50 border border-emerald-100">
-          <span class="text-emerald-600 font-bold text-sm">⚡</span>
-          <p class="text-xs text-emerald-800 font-medium">Socket activo escuchando nuevas interacciones desde FastAPI y Cosmos DB.</p>
+        <!-- Tabla de Datos -->
+        <div class="overflow-x-auto border border-slate-200 rounded-xl" style="max-height: 420px; overflow-y: auto;">
+          <table class="w-full text-xs">
+            <thead class="sticky top-0 bg-slate-100 border-b border-slate-200 text-slate-700 font-bold z-10">
+              <tr>
+                <th class="px-3 py-3 text-left">ID Interacción</th>
+                <th class="px-3 py-3 text-left">Usuario</th>
+                <th class="px-3 py-3 text-left">Timestamp (UTC)</th>
+                <th class="px-3 py-3 text-left">Canal</th>
+                <th class="px-3 py-3 text-left">Tipo</th>
+                <th class="px-3 py-3 text-left">Tema</th>
+                <th class="px-3 py-3 text-left min-w-[200px]">Mensaje / Texto</th>
+                <th class="px-3 py-3 text-center">Sentimiento</th>
+                <th class="px-3 py-3 text-left">Dispositivo</th>
+                <th class="px-3 py-3 text-left">Etiquetas</th>
+                <th class="px-3 py-3 text-center">Reacc.</th>
+              </tr>
+            </thead>
+            <tbody id="tablaInteracciones" class="divide-y divide-slate-100 bg-white">
+              <!-- Rellenado por JS -->
+            </tbody>
+          </table>
+          <p id="tablaVacia" class="text-center text-slate-400 py-8 text-xs font-medium hidden">No se encontraron interacciones para los criterios seleccionados.</p>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
+  </div>
 
 </main>
 
@@ -623,11 +797,84 @@ function doLogout() {
 
 document.getElementById('loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
 
+// ─────────────────────── NAVEGACIÓN ENTRE APARTADOS / SECCIONES ───────────────────────
+const SECCIONES_VALIDAS = ['resumen', 'demografia', 'geografia', 'actividad', 'explorador', 'todos'];
+
+function cambiarSeccion(tabId) {
+  const activo = SECCIONES_VALIDAS.includes(tabId) ? tabId : 'resumen';
+
+  // 1. Actualizar estilos de los botones de pestañas
+  SECCIONES_VALIDAS.forEach(s => {
+    const btn = document.getElementById(`tab-btn-${s}`);
+    if (btn) {
+      if (s === activo) {
+        btn.classList.remove('tab-inactive');
+        btn.classList.add('tab-active');
+      } else {
+        btn.classList.remove('tab-active');
+        btn.classList.add('tab-inactive');
+      }
+    }
+  });
+
+  // 2. Mostrar / Ocultar los contenedores de apartados
+  const apartados = ['resumen', 'demografia', 'geografia', 'actividad', 'explorador'];
+  apartados.forEach(s => {
+    const el = document.getElementById(`seccion-${s}`);
+    if (el) {
+      if (activo === 'todos' || activo === s) {
+        el.style.display = 'block';
+      } else {
+        el.style.display = 'none';
+      }
+    }
+  });
+
+  // 3. Ajuste de renderizado en mapa Leaflet cuando 'geografia' o 'todos' se hace visible
+  if (activo === 'geografia' || activo === 'todos') {
+    setTimeout(() => {
+      if (leafletMap) {
+        leafletMap.invalidateSize();
+      }
+    }, 200);
+  }
+
+  // 4. Redimensionar gráficos para asegurar ajuste responsivo
+  setTimeout(() => {
+    const charts = [
+      chartEdadInst, chartArtistasInst, chartConsentimientoInst,
+      chartFursonaInst, chartPlataformasInst, chartGeografiaInst,
+      chartTiposInst, chartDispositivosInst, chartCanalesInst,
+      chartActividadMsjInst, chartActividadEvInst
+    ];
+    charts.forEach(c => {
+      if (c && typeof c.resize === 'function') c.resize();
+    });
+  }, 100);
+
+  // 5. Persistir estado en el Hash de la URL para historial y recarga
+  if (window.location.hash.replace('#', '') !== activo) {
+    history.replaceState(null, '', `#${activo}`);
+  }
+}
+
+function checkInitialTab() {
+  const hash = window.location.hash.replace('#', '');
+  if (SECCIONES_VALIDAS.includes(hash)) {
+    cambiarSeccion(hash);
+  } else {
+    cambiarSeccion('resumen');
+  }
+}
+
+window.addEventListener('hashchange', checkInitialTab);
+
 function showDashboard(usuario) {
   document.getElementById('loginScreen').style.display = 'none';
   document.getElementById('app').style.display = 'block';
   document.getElementById('headerUser').textContent = usuario || 'lizandro.reyes';
   initWS();
+  checkInitialTab();
   loadAll();
 }
 
@@ -807,6 +1054,10 @@ async function loadAll() {
     loadActividad(),
     buscarInteracciones(),
   ]);
+  const currentTab = window.location.hash.replace('#', '');
+  if (currentTab === 'geografia' || currentTab === 'todos') {
+    setTimeout(() => { if (leafletMap) leafletMap.invalidateSize(); }, 300);
+  }
 }
 
 // ─────────────────────── ① KPIs ───────────────────────
