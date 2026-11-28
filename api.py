@@ -12,8 +12,9 @@ from collections import Counter
 from typing import List, Optional
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect, Depends, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
+from fastapi.openapi.docs import get_swagger_ui_html, get_redoc_html
 from pydantic import BaseModel, Field
 import bcrypt
 import jwt
@@ -42,7 +43,9 @@ cont_bitacora = db.get_container_client("bitacora_carga")
 app = FastAPI(
     title="COMMUNITY 360 API",
     description="API REST y WebSockets en tiempo real para análisis de comunidad y conexión a Azure Cosmos DB for NoSQL",
-    version="1.0.0"
+    version="1.0.0",
+    docs_url=None,   # Manejado por ruta personalizada resiliente
+    redoc_url=None   # Manejado por ruta personalizada resiliente
 )
 
 app.add_middleware(
@@ -61,6 +64,24 @@ if os.path.exists("static"):
 def serve_frontend():
     """Sirve la interfaz web del Dashboard de COMMUNITY 360"""
     return FileResponse("static/index.html")
+
+@app.get("/docs", include_in_schema=False)
+def custom_swagger_ui():
+    """Sirve Swagger UI con CDN de alta disponibilidad (unpkg) para evitar bloqueos de adblockers"""
+    return get_swagger_ui_html(
+        openapi_url="/openapi.json",
+        title="COMMUNITY 360 - Documentación Swagger",
+        swagger_js_url="https://unpkg.com/swagger-ui-dist@5.11.0/swagger-ui-bundle.js",
+        swagger_css_url="https://unpkg.com/swagger-ui-dist@5.11.0/swagger-ui.css"
+    )
+
+@app.get("/redoc", include_in_schema=False)
+def custom_redoc_ui():
+    """Documentación interactiva alternativa ReDoc"""
+    return get_redoc_html(
+        openapi_url="/openapi.json",
+        title="COMMUNITY 360 - Documentación ReDoc"
+    )
 
 # ==============================================================================
 # GESTOR DE CONEXIONES WEBSOCKET (TIEMPO REAL)
