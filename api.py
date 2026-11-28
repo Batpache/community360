@@ -66,6 +66,7 @@ def serve_frontend():
     return FileResponse("static/index.html")
 
 @app.get("/docs", include_in_schema=False)
+@app.get("/docs/", include_in_schema=False)
 def custom_swagger_ui():
     """Sirve Swagger UI con CDN de alta disponibilidad (unpkg) para evitar bloqueos de adblockers"""
     return get_swagger_ui_html(
@@ -76,6 +77,7 @@ def custom_swagger_ui():
     )
 
 @app.get("/redoc", include_in_schema=False)
+@app.get("/redoc/", include_in_schema=False)
 def custom_redoc_ui():
     """Documentación interactiva alternativa ReDoc"""
     return get_redoc_html(
@@ -301,6 +303,7 @@ def obtener_interacciones_recientes(limit: int = 20, canal: Optional[str] = None
 # ENDPOINT DE CREACIÓN EN TIEMPO REAL CON VALIDACIÓN ESTRICTA Y WEBSOCKETS
 # ==============================================================================
 @app.post("/api/interacciones", status_code=status.HTTP_201_CREATED, tags=["Interacciones"])
+@app.post("/api/interacciones/nueva", status_code=status.HTTP_201_CREATED, tags=["Interacciones"])
 async def registrar_interaccion(inter: NuevaInteraccionRequest):
     """
     Registra una nueva interacción en tiempo real:

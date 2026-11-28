@@ -2,6 +2,7 @@
 Script generador del documento final consolidado:
 PROY_U3_Final_Bacab_William.docx
 Cumple con las Normas APA 7.ª edición y los lineamientos del proyecto COMMUNITY 360.
+Incluye los 7 apartados oficiales y 11 evidencias visuales estructuradas.
 """
 import docx
 from docx.shared import Inches, Pt, RGBColor
@@ -125,7 +126,7 @@ def add_image_box(doc, caption, instruction):
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     cell = table.cell(0, 0)
     set_cell_background(cell, "F8FAFC")
-    set_cell_margins(cell, top=180, bottom=180, left=200, right=200)
+    set_cell_margins(cell, top=140, bottom=140, left=180, right=180)
     
     tcPr = cell._tc.get_or_add_tcPr()
     borders = parse_xml(f'<w:tcBorders {nsdecls("w")}><w:top w:val="single" w:sz="6" w:color="CBD5E1"/><w:left w:val="single" w:sz="6" w:color="CBD5E1"/><w:bottom w:val="single" w:sz="6" w:color="CBD5E1"/><w:right w:val="single" w:sz="6" w:color="CBD5E1"/></w:tcBorders>')
@@ -134,15 +135,15 @@ def add_image_box(doc, caption, instruction):
     p = cell.paragraphs[0]
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.space_after = Pt(2)
-    r_icon = p.add_run("📷 [EVIDENCIA VISUAL / CAPTURA DE PANTALLA]\n")
+    r_icon = p.add_run("📷 [ESPACIO PARA CAPTURA DE PANTALLA]\n")
     r_icon.font.name = "Arial"
-    r_icon.font.size = Pt(10)
+    r_icon.font.size = Pt(9.5)
     r_icon.font.bold = True
     r_icon.font.color.rgb = RGBColor(71, 85, 105)
     
     r_inst = p.add_run(instruction)
     r_inst.font.name = "Arial"
-    r_inst.font.size = Pt(9.5)
+    r_inst.font.size = Pt(9)
     r_inst.font.italic = True
     r_inst.font.color.rgb = RGBColor(100, 116, 139)
     
@@ -171,9 +172,13 @@ def build_document():
     # ══════════════════════════════════════════════════════════════════════════
     # 1. PORTADA INSTITUCIONAL (APA 7.ª EDICIÓN)
     # ══════════════════════════════════════════════════════════════════════════
-    p_space = doc.add_paragraph()
-    p_space.paragraph_format.space_before = Pt(72)
-    
+    p_num1 = doc.add_paragraph()
+    p_num1.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+    p_num1.paragraph_format.space_before = Pt(12)
+    p_num1.paragraph_format.space_after = Pt(36)
+    r_n = p_num1.add_run("1. Portada Institucional (Normas APA 7.ª edición)")
+    r_n.font.name = "Arial"; r_n.font.size = Pt(10); r_n.font.bold = True; r_n.font.color.rgb = RGBColor(100, 116, 139)
+
     p_title = doc.add_paragraph()
     p_title.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_title.paragraph_format.line_spacing = 1.3
@@ -186,7 +191,7 @@ def build_document():
     
     p_sub = doc.add_paragraph()
     p_sub.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_sub.paragraph_format.space_after = Pt(48)
+    p_sub.paragraph_format.space_after = Pt(40)
     r_sub = p_sub.add_run("Reporte Técnico Integrador y Evaluación de Escalabilidad (Fases 1, 2 y 3)")
     r_sub.font.name = "Arial"
     r_sub.font.size = Pt(12)
@@ -196,7 +201,7 @@ def build_document():
     p_meta = doc.add_paragraph()
     p_meta.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_meta.paragraph_format.line_spacing = 1.3
-    p_meta.paragraph_format.space_after = Pt(60)
+    p_meta.paragraph_format.space_after = Pt(48)
     
     def add_meta_line(label, val):
         r1 = p_meta.add_run(f"{label}: ")
@@ -222,7 +227,7 @@ def build_document():
     add_heading_1(doc, "2. Descripción General del Sistema y Solución Planteada")
     
     add_body_p(doc, 
-        "COMMUNITY 360 es una solución tecnológica integral diseñada para centralizar, auditar y analizar en tiempo real el comportamiento de una comunidad virtual y presencial de entusiastas y creadores de arte digital, videojuegos, literatura fantástica y eventos culturales. En su estado inicial, la comunidad operaba de forma dispersa a través de múltiples canales digitales (Discord, Telegram, Facebook, TikTok, Instagram y Twitter/X), lo que generaba fragmentación de la información, incapacidad para calcular indicadores de participación global, falta de alertas tempranas sobre deserción comunitaria y un grave riesgo de incumplimiento normativo al almacenar coordenadas de geolocalización sin consentimiento expreso.",
+        "COMMUNITY 360 es una solución tecnológica integral diseñada para centralizar, auditar y analizar en tiempo real el comportamiento de una comunidad virtual y presencial de creadores de arte digital, videojuegos, literatura fantástica y eventos culturales. En su estado inicial, la comunidad operaba de forma dispersa a través de múltiples canales digitales (Discord, Telegram, Facebook, TikTok, Instagram y Twitter/X), lo que generaba fragmentación de la información, incapacidad para calcular indicadores de participación global, falta de alertas tempranas sobre deserción comunitaria y un grave riesgo de incumplimiento normativo al almacenar coordenadas de geolocalización sin consentimiento expreso.",
         bold_prefix="Contexto y Problemática: "
     )
     
@@ -235,6 +240,9 @@ def build_document():
     add_bullet_item(doc, "Módulo 1: Autenticación y Control de Acceso (Login Seguro):", 
         "Controla el ingreso al sistema mediante credenciales almacenadas en la colección especializada 'cuentas_acceso' de Azure Cosmos DB. Emplea hashing criptográfico con Bcrypt (salt dinámico) para proteger las contraseñas y genera tokens JWT (JSON Web Tokens) con algoritmo HS256 firmados con clave simétrica y vigencia de 8 horas. El módulo permite autenticación indistinta mediante nombre de usuario ('lizandro.reyes') o correo electrónico institucional ('lizandro.reyes@utmetropolitana.edu.mx').")
     
+    add_image_box(doc, "Figura 1. Pantalla de inicio de sesión seguro con credenciales del docente evaluador.",
+        "Inserte aquí la captura de pantalla de la vista de Login en el navegador (loginScreen) con el usuario lizandro.reyes.")
+
     add_bullet_item(doc, "Módulo 2: Consulta y Agregación de Métricas Históricas (API REST):", 
         "Provee servicios web REST estructurados en formato JSON para la extracción y agregación de indicadores demográficos, distribución etaria, clasificación de creadores de contenido, afinidad temática y hábitos de interacción de los últimos 30 días, implementando estrategias de agregación balanceada para proteger la cuota de Unidades de Solicitud (RU/s).")
     
@@ -318,9 +326,12 @@ def build_document():
 
     p_tbl1_note = doc.add_paragraph()
     p_tbl1_note.paragraph_format.space_before = Pt(3)
-    p_tbl1_note.paragraph_format.space_after = Pt(12)
+    p_tbl1_note.paragraph_format.space_after = Pt(8)
     r_n1 = p_tbl1_note.add_run("Nota. Además de los 19 endpoints REST, el sistema expone la ruta WebSocket /ws para la comunicación full-duplex en tiempo real.")
     r_n1.font.name = "Arial"; r_n1.font.size = Pt(8.5); r_n1.font.italic = True; r_n1.font.color.rgb = RGBColor(100, 116, 139)
+
+    add_image_box(doc, "Figura 2. Documentación interactiva de la API REST generada con Swagger UI / OpenAPI.",
+        "Inserte aquí la captura de pantalla de la interfaz /docs mostrando los endpoints REST y el WebSocket /ws.")
 
     # ══════════════════════════════════════════════════════════════════════════
     # 3. EVOLUCIÓN DEL STACK TECNOLÓGICO
@@ -334,6 +345,9 @@ def build_document():
     add_bullet_item(doc, "Base de Datos en la Nube (PaaS):", 
         "Azure Cosmos DB for NoSQL. Base de datos distribuida 'Community360' configurada con 400 RU/s compartidos y 5 colecciones especializadas: 'usuarios' (PartitionKey: /id), 'interacciones' (PartitionKey: /id_usuario), 'cuarentena_interacciones' (PartitionKey: /motivo_rechazo), 'bitacora_carga' (PartitionKey: /archivo) y 'cuentas_acceso' (PartitionKey: /usuario).")
     
+    add_image_box(doc, "Figura 3. Explorador de datos en el portal de Azure Cosmos DB con los cinco contenedores aprovisionados.",
+        "Inserte aquí la captura de pantalla del portal de Azure Cosmos DB mostrando la base de datos Community360 y sus contenedores.")
+
     add_bullet_item(doc, "Backend y Servidor de Aplicaciones:", 
         "Python 3.11+, FastAPI (framework asíncrono ASGI), Pydantic v2 (validación estricta de modelos de datos), Bcrypt (hashing criptográfico de credenciales), PyJWT (generación y firma de tokens de sesión), y Uvicorn (servidor web ASGI de alto rendimiento).")
 
@@ -460,46 +474,62 @@ def build_document():
 
     doc.add_paragraph().paragraph_format.space_after = Pt(6)
 
-    add_heading_2(doc, "5.2. Justificación y Utilidad Estratégica de las Métricas")
+    add_heading_2(doc, "5.2. Justificación y Evidencias Visuales de los 5 Apartados del Dashboard")
     add_body_p(doc,
-        "Cada una de las visualizaciones y componentes analíticos fue diseñado para responder preguntas de negocio cruciales para la sostenibilidad de la comunidad:")
+        "A continuación se presenta la evidencia gráfica y la justificación estratégica de cada uno de los cinco apartados que conforman el dashboard desplegado:")
 
-    add_bullet_item(doc, "Detección de Abandono (Apartado 1):", 
-        "La métrica de usuarios en riesgo (337 miembros, 31.5% del padrón) permite a los coordinadores identificar tempranamente a miembros que han disminuido drásticamente sus interacciones, activando dinámicas de retención antes de que pasen a estado inactivo (270 miembros, 25.3%).")
+    add_bullet_item(doc, "Apartado 1: Resumen Ejecutivo y Salud del Padrón:", 
+        "Monitorea el tamaño total de la comunidad (1068 miembros), su proporción de actividad (43.2% activos, 31.5% en riesgo y 25.3% inactivos) y el feed de auditoría en vivo.")
+    add_image_box(doc, "Figura 4. Apartado 1: Resumen Ejecutivo, tarjetas de KPIs y feed de sincronización en tiempo real.",
+        "Inserte aquí la captura de pantalla del Apartado 1 del dashboard mostrando los KPIs, la barra de proporción y el feed WebSocket.")
 
-    add_bullet_item(doc, "Auditoría Legal y Concentración de Talento (Apartado 2):", 
-        "El indicador de consentimiento valida el cumplimiento de la ley (897 autorizados vs 171 protegidos), mientras que la gráfica de creadores de contenido (28.4% artistas) y especies de fursona ayuda a planificar talleres de dibujo digital y comisiones artísticas dirigidas a los nichos más representativos (cánidos, felinos y dragones).")
+    add_bullet_item(doc, "Apartado 2: Demografía, Privacidad e Identidad Cultural:", 
+        "Presenta la concentración etaria (pico entre 22 y 30 años), creadores de contenido (28.4% artistas), regla de consentimiento y ranking de intereses (arte digital, videojuegos, anime).")
+    add_image_box(doc, "Figura 5. Apartado 2: Demografía, regla de consentimiento (RGPD) e intereses culturales.",
+        "Inserte aquí la captura de pantalla del Apartado 2 con las gráficas de edad, dona de artistas, consentimiento y especies de fursona.")
 
-    add_bullet_item(doc, "Planificación Territorial de Eventos (Apartado 3):", 
-        "El mapa interactivo y la distribución por estados muestran una alta concentración en Yucatán, Ciudad de México, Jalisco y Nuevo León. Esto fundamenta objetivamente las sedes para convenciones presenciales y optimiza la inversión en sedes y logística.")
+    add_bullet_item(doc, "Apartado 3: Presencia Geográfica y Canales de Vinculación:", 
+        "Muestra el mapa satelital interactivo mundial con Leaflet OSM (897 miembros autorizados escalados por radio) y la concentración por estados (Yucatán, CDMX, Jalisco y Nuevo León).")
+    add_image_box(doc, "Figura 6. Apartado 3: Presencia geográfica global y mapa satelital interactivo con Leaflet OpenStreetMap.",
+        "Inserte aquí la captura de pantalla del Apartado 3 con el mapa global interactivo y el desglose detallado de estados.")
 
-    add_bullet_item(doc, "Optimización de Horarios y Moderación (Apartado 4):", 
-        "La matriz de calor por día de la semana demuestra que viernes, sábados y domingos concentran más del 65% del volumen de interacción, principalmente en mensajes directos y comentarios. Los administradores utilizan esta evidencia para reforzar los turnos de moderación y programar anuncios oficiales en los días de mayor audiencia.")
+    add_bullet_item(doc, "Apartado 4: Comportamiento, Frecuencia y Hábitos:", 
+        "Contiene el mapa de calor bidimensional 7x5 (evidenciando picos de fin de semana), hábitos de consumo cultural y desglose cromático por tipo de evento y dispositivo.")
+    add_image_box(doc, "Figura 7. Apartado 4: Matriz de calor (Heatmap 7x5) y desglose técnico de interacciones.",
+        "Inserte aquí la captura de pantalla del Apartado 4 con la matriz de días vs tipos y las gráficas de actividad promedio.")
 
-    add_heading_2(doc, "5.3. Pruebas Funcionales de Actualización en Vivo (WebSockets)")
+    add_bullet_item(doc, "Apartado 5: Explorador y Auditoría de Interacciones:", 
+        "Provee una consola de búsqueda granular por ID de usuario y canal, con tabla dinámica que recibe eventos en vivo sin refrescar el navegador.")
+    add_image_box(doc, "Figura 8. Apartado 5: Explorador y auditoría granular de interacciones con filtrado multicriterio.",
+        "Inserte aquí la captura de pantalla del Apartado 5 con la tabla de datos y los filtros por usuario y canal.")
+
+    add_heading_2(doc, "5.3. Pruebas Funcionales de Actualización en Vivo (Protocolo con Postman)")
     add_body_p(doc,
-        "Para evidenciar el correcto funcionamiento del pipeline de datos en tiempo real, se realizaron tres pruebas de inserción ejecutando peticiones HTTP POST hacia el endpoint '/api/interacciones/nueva' (utilizando Swagger UI / Postman / cURL) y verificando la actualización inmediata en la interfaz web del dashboard en Render sin recargar la página.")
+        "Para evidenciar el correcto funcionamiento del pipeline de datos en tiempo real, se ejecutaron tres pruebas funcionales en captura de pantalla dividida (petición POST en Postman/Swagger a la izquierda y el Dashboard en el navegador a la derecha), demostrando la recepción reactiva instantánea sin recargar la página.")
 
     add_callout(doc, "Prueba 1: Ingesta de Mensaje Positivo en Discord",
-        "Payload enviado: {\"id_usuario\": \"U000004\", \"canal\": \"Discord\", \"tipo\": \"mensaje\", \"texto\": \"Excelente sesión de diseño digital en vivo, muchas gracias por el tip\", \"tema\": \"arte_digital\", \"sentimiento\": 0.88, \"dispositivo\": \"Escritorio\", \"etiquetas\": [\"arte\", \"taller\"]}\n"
-        "Comportamiento observado: El WebSocket recibe el evento instantáneamente, el Feed de Sincronización en el Apartado 1 añade una tarjeta verde esmeralda con el icono ⚡, el contador general de interacciones se incrementa a 208 y la tabla del Apartado 5 agrega la nueva fila en la parte superior.")
+        "Ruta POST: /api/interacciones/nueva\n"
+        "Payload JSON: {\"id_usuario\": \"U000004\", \"canal\": \"Discord\", \"tipo\": \"mensaje\", \"texto\": \"Excelente sesión de diseño digital en vivo, muchas gracias por el tip\", \"tema\": \"arte_digital\", \"sentimiento\": 0.88, \"dispositivo\": \"Escritorio\", \"etiquetas\": [\"arte\", \"taller\"]}\n"
+        "Comportamiento: El WebSocket recibe el evento instantáneamente, el Feed del Apartado 1 añade una tarjeta verde esmeralda con el icono ⚡, el contador general de interacciones aumenta y la tabla del Apartado 5 agrega la fila en tiempo real.")
     
-    add_image_box(doc, "Figura 1. Captura de pantalla dividida de la Prueba 1: Petición POST en Postman y actualización en vivo del feed y tabla en el dashboard.",
-        "Inserte aquí la captura de pantalla con Postman/Swagger a la izquierda enviando el mensaje y el navegador a la derecha mostrando el feed y la tabla actualizados en tiempo real.")
+    add_image_box(doc, "Figura 9. Prueba 1 en Vivo: Petición POST en Postman y actualización reactiva en el dashboard.",
+        "Inserte aquí la captura de pantalla dividida: Postman enviando el mensaje a la izquierda y el Dashboard actualizando feed y tabla a la derecha.")
 
     add_callout(doc, "Prueba 2: Registro de Comentario Crítico en Facebook",
-        "Payload enviado: {\"id_usuario\": \"U000018\", \"canal\": \"Facebook\", \"tipo\": \"comentario\", \"texto\": \"El servidor de videojuegos estuvo presentando caídas durante toda la tarde\", \"tema\": \"videojuegos\", \"sentimiento\": -0.65, \"dispositivo\": \"Android\", \"etiquetas\": [\"servidor\", \"reporte\"]}\n"
-        "Comportamiento observado: La interacción es catalogada con badge de sentimiento negativo en rojo (-0.65), la aguja del indicador de sentimiento global se desplaza hacia la izquierda en tiempo real y el evento queda registrado en la base de datos Cosmos DB.")
+        "Ruta POST: /api/interacciones/nueva\n"
+        "Payload JSON: {\"id_usuario\": \"U000018\", \"canal\": \"Facebook\", \"tipo\": \"comentario\", \"texto\": \"El servidor de videojuegos estuvo presentando caídas durante toda la tarde\", \"tema\": \"videojuegos\", \"sentimiento\": -0.65, \"dispositivo\": \"Android\", \"etiquetas\": [\"servidor\", \"reporte\"]}\n"
+        "Comportamiento: La interacción es catalogada con badge de sentimiento negativo en rojo (-0.65), la aguja del indicador de sentimiento global se desplaza hacia la izquierda en tiempo real y el evento se almacena en Cosmos DB.")
 
-    add_image_box(doc, "Figura 2. Captura de pantalla dividida de la Prueba 2: Inserción de comentario con sentimiento negativo y ajuste de aguja en el dashboard.",
-        "Inserte aquí la captura de pantalla mostrando la respuesta exitosa en Postman y la variación del indicador de sentimiento en el dashboard.")
+    add_image_box(doc, "Figura 10. Prueba 2 en Vivo: Inserción de comentario crítico y variación del indicador de sentimiento.",
+        "Inserte aquí la captura de pantalla dividida: Postman enviando comentario negativo a la izquierda y el indicador de sentimiento variando en el dashboard.")
 
     add_callout(doc, "Prueba 3: Confirmación de Asistencia a Evento (RSVP)",
-        "Payload enviado: {\"id_usuario\": \"U000023\", \"canal\": \"Telegram\", \"tipo\": \"rsvp_evento\", \"texto\": \"Asistencia confirmada para la convención cultural del sábado\", \"tema\": \"convencion\", \"sentimiento\": 0.95, \"dispositivo\": \"iOS\", \"etiquetas\": [\"convencion\", \"rsvp\"]}\n"
-        "Comportamiento observado: El tipo de evento es reconocido con badge de color fucsia distintivo ('rsvp_evento'), se notifica por WebSocket y la matriz de calor del Apartado 4 refresca su recuento en la columna correspondiente al día de la semana.")
+        "Ruta POST: /api/interacciones/nueva\n"
+        "Payload JSON: {\"id_usuario\": \"U000023\", \"canal\": \"Telegram\", \"tipo\": \"rsvp_evento\", \"texto\": \"Asistencia confirmada para la convención cultural del sábado\", \"tema\": \"convencion\", \"sentimiento\": 0.95, \"dispositivo\": \"iOS\", \"etiquetas\": [\"convencion\", \"rsvp\"]}\n"
+        "Comportamiento: El tipo de evento es reconocido con badge de color fucsia distintivo ('rsvp_evento'), se notifica por WebSocket y la matriz de calor del Apartado 4 refresca su recuento en la columna correspondiente al día de la semana.")
 
-    add_image_box(doc, "Figura 3. Captura de pantalla dividida de la Prueba 3: Registro de RSVP de evento y refresco dinámico de matriz analítica.",
-        "Inserte aquí la captura de pantalla mostrando la confirmación del RSVP y su recepción inmediata en el panel de interacciones.")
+    add_image_box(doc, "Figura 11. Prueba 3 en Vivo: Registro de RSVP a evento y refresco dinámico de la matriz analítica.",
+        "Inserte aquí la captura de pantalla dividida: Postman enviando RSVP a la izquierda y la matriz de calor refrescándose a la derecha.")
 
     # ══════════════════════════════════════════════════════════════════════════
     # 6. ENLACES DE DESPLIEGUE Y CREDENCIALES DE EVALUACIÓN
@@ -533,8 +563,8 @@ def build_document():
         r.font.color.rgb = RGBColor(255, 255, 255)
 
     creds_data = [
-        ("URL Pública del Proyecto (Render)", "https://community360.onrender.com", "Aplicación web completa (Frontend SPA + Backend FastAPI + WebSockets) activa en línea."),
-        ("Documentación Interactiva (Swagger)", "https://community360.onrender.com/docs", "Consola OpenAPI interactiva para probar los 19 endpoints REST y el esquema de modelos."),
+        ("URL Pública del Proyecto (Render)", "https://community360-uxnx.onrender.com", "Aplicación web completa (Frontend SPA + Backend FastAPI + WebSockets) activa en línea."),
+        ("Documentación Interactiva (Swagger)", "https://community360-uxnx.onrender.com/docs", "Consola OpenAPI interactiva para probar los 19 endpoints REST y el esquema de modelos."),
         ("Repositorio Oficial (GitHub)", "https://github.com/Batpache/community360", "Código fuente versionado con historial de commits de las Fases 1, 2 y 3."),
         ("Usuario Docente Autorizado", "lizandro.reyes", "Cuenta oficial creada en Cosmos DB ('cuentas_acceso') con rol 'admin'."),
         ("Correo Docente Autorizado", "lizandro.reyes@utmetropolitana.edu.mx", "Permite inicio de sesión alternativo ingresando el correo institucional."),
@@ -613,9 +643,9 @@ def build_document():
         r_ref.font.size = Pt(10)
         r_ref.font.color.rgb = RGBColor(30, 41, 59)
 
-    output_filename = "PROY_U3_Final_Bacab_William.docx"
+    output_filename = "PROY_U3_Final_Bacab_William_Completo.docx"
     doc.save(output_filename)
-    print(f"[OK] Documento final generado exitosamente: {output_filename}")
+    print(f"[OK] Documento enriquecido con 11 evidencias visuales generado: {output_filename}")
 
 if __name__ == "__main__":
     build_document()
